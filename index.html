@@ -88,10 +88,23 @@ body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var
 
 /* ── Sidebar ── */
 .sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
-.sb-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border)}
+.sb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.sb-tabs{display:flex;gap:2px;background:var(--surface-2);border-radius:999px;padding:2px;flex:1;min-width:0}
+.sb-tab{border:none;background:none;color:var(--text-3);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:5px 4px;border-radius:999px;cursor:pointer;transition:all .1s;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-tab.active{background:var(--surface);color:var(--accent-t);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .sb-title{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.07em;text-transform:uppercase;font-family:'Architects Daughter',cursive}
-.sb-new{background:var(--yellow);color:var(--on-accent);border:none;border-radius:999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;line-height:1;transition:background .1s;font-weight:700}
+.sb-new{background:var(--yellow);color:var(--on-accent);border:none;border-radius:999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;line-height:1;transition:background .1s;font-weight:700;flex-shrink:0}
 .sb-new:hover{background:var(--yellow-h)}
+.sb-search-wrap{padding:8px 10px;border-bottom:1px solid var(--border)}
+.sb-search{width:100%;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:12px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .1s}
+.sb-search:focus{border-color:var(--accent)}
+.sb-search::placeholder{color:var(--text-3)}
+.sb-empty{padding:22px 14px;font-size:12px;color:var(--text-3);text-align:center;line-height:1.6}
+.sb-back{background:none;border:none;color:var(--text-3);font-size:11px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:10px 12px 4px;cursor:pointer;display:block;width:100%;text-align:left}
+.sb-back:hover{color:var(--accent-t)}
+.sb-setlist-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text);padding:4px 12px 8px}
+.sb-del-setlist{margin:12px;background:none;border:1px solid var(--border);color:var(--text-3);font-size:11px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:6px 10px;border-radius:999px;cursor:pointer;width:calc(100% - 24px);transition:all .1s}
+.sb-del-setlist:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-bg)}
 .song-item{padding:8px 12px;cursor:pointer;border-radius:6px;margin:2px 6px;transition:background .1s;display:flex;align-items:center;gap:8px}
 .song-item:hover{background:var(--surface-2)}
 .song-item.active{background:var(--accent-glow);border-left:2px solid var(--accent)}
@@ -102,6 +115,9 @@ body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var
 .song-item.active .song-name{color:var(--accent-t)}
 .song-key{font-size:11px;color:var(--text-3);margin-top:1px}
 .song-item.active .song-key{color:var(--accent);opacity:.7}
+.song-add-btn{opacity:0;width:18px;height:18px;border-radius:50%;border:none;background:var(--surface-2);color:var(--text-3);font-size:13px;line-height:1;cursor:pointer;flex-shrink:0;transition:opacity .1s,background .1s;display:flex;align-items:center;justify-content:center}
+.song-item:hover .song-add-btn{opacity:1}
+.song-add-btn:hover{background:var(--accent-glow);color:var(--accent-t)}
 
 /* ── Main ── */
 .main{overflow-y:auto;display:flex;flex-direction:column;background:var(--bg)}
@@ -190,8 +206,15 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .bl-re .dots{display:flex;flex-direction:column;gap:6px}
 .dot{width:4px;height:4px;border-radius:50%;background:var(--staff);flex-shrink:0}
 .bl-trigger{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;cursor:pointer;z-index:2}
-.bl-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .15s}
+.bl-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.4;transition:opacity .15s}
 .bl-wrap:hover .bl-dot{opacity:1}
+
+.casa-trigger{position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;opacity:.35;transition:opacity .15s;background:var(--surface-2)}
+.measure:hover .casa-trigger{opacity:.85}
+.casa-trigger:hover{opacity:1!important}
+.casa-trigger-dot{width:5px;height:5px;border-radius:50%;background:var(--teal)}
+.casa-popup{position:absolute;top:20px;left:2px;background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius);padding:5px;display:none;flex-direction:column;gap:2px;z-index:21;min-width:130px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.casa-popup.open{display:flex}
 
 .measure{flex:1;min-width:0;height:var(--mh);position:relative;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);display:flex;align-items:stretch}
 .slots{display:flex;width:100%;align-items:center}
@@ -211,7 +234,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 
 /* view mode */
 .view-mode .slot-ctrls,.view-mode .sec-ctrl,.view-mode .sec-action,.view-mode .sec-rm,
-.view-mode .add-sec-row,.view-mode .bl-trigger,.view-mode .del-btn{display:none!important}
+.view-mode .add-sec-row,.view-mode .bl-trigger,.view-mode .del-btn,.view-mode .casa-trigger{display:none!important}
 .view-mode .sec-name-input{pointer-events:none}
 .view-mode .chord-input{pointer-events:none}
 .view-mode .meta-bar .meta-card input{pointer-events:none}
@@ -233,21 +256,84 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999}
 .toast.show{opacity:1}
 
+/* ── Help modal ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal-card{background:var(--surface);border-radius:var(--radius);max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:80vh;overflow-y:auto}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--text);margin-bottom:16px}
+.modal-tip{display:flex;gap:10px;align-items:flex-start;margin-bottom:13px;font-size:12.5px;color:var(--text-2);line-height:1.55}
+.modal-tip-icon{flex-shrink:0;font-size:15px;line-height:1.4}
+.modal-tip b{color:var(--text);font-weight:600}
+.modal-tip code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:11px;color:var(--accent-t)}
+.modal-close{margin-top:8px}
+
+.mobile-menu-btn{display:none}
+.sidebar-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
+.sidebar-backdrop.open{display:block}
+
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:4px}
-@media(max-width:640px){.app{grid-template-columns:1fr}.sidebar{display:none}}
+@media(max-width:640px){
+  .app{grid-template-columns:1fr}
+  .mobile-menu-btn{display:inline-flex}
+  .topbar{overflow-x:auto;scrollbar-width:none}
+  .topbar::-webkit-scrollbar{display:none}
+  .tb-btn{flex-shrink:0}
+  .sidebar{
+    position:fixed;top:var(--topbar);left:0;bottom:0;width:82vw;max-width:300px;
+    transform:translateX(-100%);transition:transform .2s ease;z-index:50;
+    box-shadow:4px 0 24px rgba(0,0,0,.2);
+  }
+  .sidebar.open{transform:translateX(0)}
+}
+
+@media print{
+  :root,html[data-theme="dark"],html[data-theme="light"]{
+    --bg:#fff;--surface:#fff;--surface-2:#fff;--border:#000;--border-2:#000;
+    --text:#000;--text-2:#000;--text-3:#333;--staff:#000;--accent-glow:transparent;--yellow:#fff;--on-accent:#000;
+  }
+  .topbar,.sidebar,.sidebar-backdrop,.transpose-bar,.toast,.welcome,.no-song,.modal-backdrop{display:none!important}
+  .app{display:block;height:auto}
+  .main{overflow:visible;background:#fff}
+  #songEditor{display:block!important}
+  .meta-bar{background:#fff;border:none;padding:0 0 14px 0}
+  .meta-card{background:#fff;border:1px solid #000}
+  .sheet{padding:0}
+  .staff-row{background:#fff;box-shadow:none;border-color:#000}
+  .bl-wrap{background:#fff}
+  .bl-trigger,.casa-trigger,.sec-ctrl,.sec-action,.sec-rm,.add-sec-row,.del-btn,.slot-ctrls{display:none!important}
+  body{background:#fff}
+}
 </style>
 </head>
 <body>
 <div class="app">
 
 <header class="topbar">
+  <button class="tb-btn ghost mobile-menu-btn" onclick="toggleSidebar()" title="Músicas" aria-label="Abrir lista de músicas">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="logo">cifra<span>gem</span></div>
-  <span class="vtag">v1.4</span>
+  <span class="vtag">v1.5</span>
   <div class="tgap"></div>
   <button class="tb-btn ghost" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar tema">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="themeIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     <span id="themeLabel">Claro</span>
   </button>
+  <button class="tb-btn ghost" onclick="openHelp()" title="Dicas rápidas">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Dicas
+  </button>
+  <div style="position:relative">
+    <button class="tb-btn ghost" onclick="toggleBackupMenu(event)" title="Backup">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Backup
+    </button>
+    <div class="bl-popup" id="backupMenu" style="top:calc(100% + 4px);left:0;transform:none">
+      <button class="bp-item" onclick="exportBackup()"><span class="bp-sym">↓</span><span class="bp-txt">Exportar tudo</span></button>
+      <button class="bp-item" onclick="triggerImport()"><span class="bp-sym">↑</span><span class="bp-txt">Importar backup</span></button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImportFile(event)"/>
   <button class="tb-btn ghost" id="viewToggleBtn" onclick="toggleView()">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     Visualizar
@@ -264,11 +350,18 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 
 <aside class="sidebar">
   <div class="sb-head">
-    <span class="sb-title">Biblioteca</span>
-    <button class="sb-new" onclick="newSong()" title="Nova música" aria-label="Nova música">+</button>
+    <div class="sb-tabs">
+      <button class="sb-tab active" data-tab="lib" onclick="switchSidebarTab('lib')">Biblioteca</button>
+      <button class="sb-tab" data-tab="setlists" onclick="switchSidebarTab('setlists')">Repertórios</button>
+    </div>
+    <button class="sb-new" id="sbNewBtn" onclick="handleSbNew()" title="Novo" aria-label="Novo">+</button>
+  </div>
+  <div class="sb-search-wrap" id="sbSearchWrap">
+    <input class="sb-search" id="sbSearch" type="text" placeholder="Buscar música ou tom..." oninput="onSearchInput(this.value)"/>
   </div>
   <div id="songList"></div>
 </aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
 <main class="main" id="mainArea">
   <!-- Welcome -->
@@ -320,6 +413,17 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
   </div>
 </main>
 </div>
+<div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="modal-card">
+    <div class="modal-title">Dicas rápidas</div>
+    <div class="modal-tip"><span class="modal-tip-icon">🎼</span><div><b>Tipo de barra:</b> passe o mouse sobre a linha vertical entre dois compassos e clique no pontinho para escolher barra simples, dupla ou ritornello (<code>||:</code> e <code>:||</code>).</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">🏷️</span><div><b>Casa de repetição:</b> clique no cantinho superior esquerdo de qualquer compasso para marcar "1ª casa", "2ª casa" etc.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">🎹</span><div><b>Transpor:</b> use os botões +/− ou escolha direto o tom de destino na barra de transposição.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">📋</span><div><b>Repertórios:</b> na aba "Repertórios" da sidebar, crie uma lista para o culto e adicione músicas pelo botão "+" que aparece ao passar o mouse sobre cada item da biblioteca.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">💾</span><div><b>Backup:</b> use o botão "Backup" no topo para exportar todas as músicas em um arquivo, ou importar um backup salvo antes.</div></div>
+    <button class="tb-btn ghost modal-close" onclick="closeHelp()">Fechar</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -347,6 +451,11 @@ function toggleTheme(){
 const STORE='cifragem_v2';
 let songs=(()=>{ try{ return JSON.parse(localStorage.getItem(STORE))||[]; }catch{ return []; } })();
 let cur=null, openPopup=null, viewMode=false;
+
+const SETLIST_STORE='cifragem_setlists_v1';
+let setlists=(()=>{ try{ return JSON.parse(localStorage.getItem(SETLIST_STORE))||[]; }catch{ return []; } })();
+function saveSetlists(){ localStorage.setItem(SETLIST_STORE,JSON.stringify(setlists)); }
+let sidebarTab='lib', activeSetlistId=null, searchQuery='';
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
 function save(){ localStorage.setItem(STORE,JSON.stringify(songs)); }
@@ -477,10 +586,77 @@ function newSong(){
 function deleteSong(){
   if(!cur||!confirm('Excluir esta música?')) return;
   songs=songs.filter(s=>s.id!==cur);
+  setlists.forEach(sl=>{ sl.songIds=sl.songIds.filter(id=>id!==cur); });
+  saveSetlists();
   save(); cur=null; renderSidebar(); renderEditor();
 }
 
-function selectSong(id){ cur=id; renderSidebar(); renderEditor(); }
+function selectSong(id){ cur=id; renderSidebar(); renderEditor(); if(window.innerWidth<=640) closeSidebar(); }
+
+/* ── Mobile sidebar drawer ── */
+function toggleSidebar(){
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+}
+
+/* ── Help modal ── */
+function openHelp(){ document.getElementById('helpModal').classList.add('open'); }
+function closeHelp(){ document.getElementById('helpModal').classList.remove('open'); }
+
+/* ── Backup / restore ── */
+function toggleBackupMenu(e){
+  e.stopPropagation();
+  const menu=document.getElementById('backupMenu');
+  if(openPopup&&openPopup!==menu) openPopup.classList.remove('open');
+  const isOpen=menu.classList.contains('open');
+  menu.classList.toggle('open',!isOpen);
+  openPopup=isOpen?null:menu;
+}
+function exportBackup(){
+  const data=JSON.stringify(songs,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const ymd=new Date().toISOString().slice(0,10);
+  a.href=url; a.download=`cifragem-backup-${ymd}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  document.getElementById('backupMenu').classList.remove('open'); openPopup=null;
+  toast('Backup exportado.');
+}
+function triggerImport(){
+  document.getElementById('backupMenu').classList.remove('open'); openPopup=null;
+  document.getElementById('importFile').click();
+}
+function handleImportFile(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!Array.isArray(data)) throw new Error('formato inválido');
+      let count=0;
+      data.forEach(song=>{
+        if(song&&typeof song==='object'&&Array.isArray(song.sections)){
+          const copy=JSON.parse(JSON.stringify(song));
+          copy.id=uid();
+          songs.push(copy); count++;
+        }
+      });
+      if(count===0) throw new Error('nenhuma música válida');
+      save(); renderSidebar();
+      toast(count+' música'+(count===1?'':'s')+' importada'+(count===1?'':'s')+'.');
+    }catch(err){
+      toast('Arquivo inválido. Verifique o backup.');
+    }
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
 
 function saveMeta(){
   const s=song(); if(!s) return;
@@ -508,19 +684,135 @@ function printSong(){
   if(!wasView){ viewMode=false; document.getElementById('songEditor').classList.remove('view-mode'); }
 }
 
-/* ── Sidebar ── */
+/* ── Sidebar tabs & search ── */
+function handleSbNew(){
+  if(sidebarTab==='lib') newSong();
+  else promptNewSetlist();
+}
+function switchSidebarTab(tab){
+  sidebarTab=tab; activeSetlistId=null;
+  document.querySelectorAll('.sb-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('sbSearchWrap').style.display = tab==='lib' ? 'block' : 'none';
+  renderSidebar();
+}
+function onSearchInput(v){ searchQuery=v.trim().toLowerCase(); renderSidebar(); }
+
+/* ── Setlists ── */
+function promptNewSetlist(){
+  const name=prompt('Nome do repertório (ex: Culto de domingo):');
+  if(!name||!name.trim()) return;
+  setlists.push({id:uid(),name:name.trim(),songIds:[]});
+  saveSetlists(); renderSidebar();
+}
+function deleteSetlist(id){
+  if(!confirm('Excluir este repertório? As músicas não serão apagadas.')) return;
+  setlists=setlists.filter(sl=>sl.id!==id);
+  saveSetlists();
+  if(activeSetlistId===id) activeSetlistId=null;
+  renderSidebar();
+}
+function openSetlist(id){ activeSetlistId=id; renderSidebar(); }
+function backToSetlists(){ activeSetlistId=null; renderSidebar(); }
+function removeSongFromSetlist(setlistId,songId){
+  const sl=setlists.find(x=>x.id===setlistId); if(!sl) return;
+  sl.songIds=sl.songIds.filter(id=>id!==songId);
+  saveSetlists(); renderSidebar();
+}
+function toggleSongInSetlist(setlistId,songId){
+  const sl=setlists.find(x=>x.id===setlistId); if(!sl) return;
+  const i=sl.songIds.indexOf(songId);
+  if(i>=0) sl.songIds.splice(i,1); else sl.songIds.push(songId);
+  saveSetlists();
+}
+function openAddToSetlist(songId,evt){
+  const existing=document.getElementById('addToSetlistPopup');
+  if(existing) existing.remove();
+  if(!setlists.length){ toast('Crie um repertório primeiro na aba Repertórios.'); return; }
+  const popup=document.createElement('div');
+  popup.className='bl-popup open';
+  popup.id='addToSetlistPopup';
+  popup.style.cssText='position:fixed;z-index:200;';
+  const rect=evt.target.getBoundingClientRect();
+  popup.style.top=(rect.bottom+4)+'px';
+  popup.style.left=Math.max(8,rect.left-160)+'px';
+  popup.innerHTML=`<span class="bp-lbl">Adicionar a</span>`+setlists.map(sl=>{
+    const has=sl.songIds.includes(songId);
+    return `<button class="bp-item${has?' sel':''}" data-sl="${sl.id}"><span class="bp-sym">${has?'✓':'+'}</span><span class="bp-txt">${x(sl.name)}</span></button>`;
+  }).join('');
+  popup.querySelectorAll('.bp-item').forEach(btn=>{
+    btn.onclick=(e)=>{
+      e.stopPropagation();
+      toggleSongInSetlist(btn.dataset.sl,songId);
+      popup.remove();
+      if(sidebarTab==='setlists') renderSidebar();
+    };
+  });
+  document.body.appendChild(popup);
+  setTimeout(()=>{
+    document.addEventListener('click',function closeOnce(e){
+      if(!popup.contains(e.target)){ popup.remove(); document.removeEventListener('click',closeOnce); }
+    });
+  },0);
+}
+
+/* ── Sidebar render ── */
 function renderSidebar(){
   const el=document.getElementById('songList');
+  if(sidebarTab==='setlists'){ renderSetlistsPane(el); return; }
   if(!songs.length){
-    el.innerHTML='<div style="padding:20px 12px;font-size:12px;color:var(--text-3);text-align:center;line-height:1.6">Nenhuma música ainda.<br>Clique em + para começar.</div>';
+    el.innerHTML='<div class="sb-empty">Nenhuma música ainda.<br>Clique em + para começar.</div>';
     return;
   }
-  el.innerHTML=songs.map(s=>`
+  let list=songs;
+  if(searchQuery){
+    list=list.filter(s=>(s.title||'').toLowerCase().includes(searchQuery)||(s.key||'').toLowerCase().includes(searchQuery));
+  }
+  if(!list.length){
+    el.innerHTML='<div class="sb-empty">Nenhum resultado para a busca.</div>';
+    return;
+  }
+  el.innerHTML=list.map(s=>`
     <div class="song-item ${s.id===cur?'active':''}" onclick="selectSong('${s.id}')">
       <div class="song-dot"></div>
       <div class="song-info">
         <div class="song-name">${x(s.title||'Sem título')}</div>
         <div class="song-key">${x(s.key||'—')}</div>
+      </div>
+      <button class="song-add-btn" onclick="event.stopPropagation();openAddToSetlist('${s.id}',event)" title="Adicionar a repertório">+</button>
+    </div>`).join('');
+}
+
+function renderSetlistsPane(el){
+  if(activeSetlistId){
+    const sl=setlists.find(x=>x.id===activeSetlistId);
+    if(!sl){ activeSetlistId=null; renderSidebar(); return; }
+    const slSongs=sl.songIds.map(id=>songs.find(s=>s.id===id)).filter(Boolean);
+    el.innerHTML=`
+      <button class="sb-back" onclick="backToSetlists()">← Repertórios</button>
+      <div class="sb-setlist-title">${x(sl.name)}</div>
+      ${slSongs.length?slSongs.map(s=>`
+        <div class="song-item ${s.id===cur?'active':''}" onclick="selectSong('${s.id}')">
+          <div class="song-dot"></div>
+          <div class="song-info">
+            <div class="song-name">${x(s.title||'Sem título')}</div>
+            <div class="song-key">${x(s.key||'—')}</div>
+          </div>
+          <button class="song-add-btn" onclick="event.stopPropagation();removeSongFromSetlist('${sl.id}','${s.id}')" title="Remover do repertório">×</button>
+        </div>`).join(''):'<div class="sb-empty">Nenhuma música neste repertório ainda.<br>Vá até a Biblioteca e use o "+" em cada música.</div>'}
+      <button class="sb-del-setlist" onclick="deleteSetlist('${sl.id}')">Excluir repertório</button>
+    `;
+    return;
+  }
+  if(!setlists.length){
+    el.innerHTML='<div class="sb-empty">Nenhum repertório ainda.<br>Clique em + para criar um.</div>';
+    return;
+  }
+  el.innerHTML=setlists.map(sl=>`
+    <div class="song-item" onclick="openSetlist('${sl.id}')">
+      <div class="song-dot"></div>
+      <div class="song-info">
+        <div class="song-name">${x(sl.name)}</div>
+        <div class="song-key">${sl.songIds.length} música${sl.songIds.length===1?'':'s'}</div>
       </div>
     </div>`).join('');
 }
@@ -598,6 +890,7 @@ function buildStaff(container,sec){
       const gi=rs+li, isLastRow=li===rowM.length-1;
       rowEl.appendChild(makeBarline(m.bar||'single',gi,sec));
       const mCell=document.createElement('div'); mCell.className='measure';
+      mCell.appendChild(makeCasaControl(m,gi,sec));
       if(m.casa){
         const cb=document.createElement('div');
         const nc=gi+1<total?measures[gi+1].casa:null;
@@ -689,6 +982,33 @@ function makeBarline(type,mIdx,sec){
 }
 function makeClosingBarline(sec){
   return makeEditableBarline(sec.closingBar||'double',(bt)=>{ sec.closingBar=bt; save(); });
+}
+
+function makeCasaControl(m,gi,sec){
+  const wrap=document.createElement('div'); wrap.className='casa-trigger'; wrap.title='Casa de repetição';
+  wrap.innerHTML='<div class="casa-trigger-dot"></div>';
+  const popup=document.createElement('div'); popup.className='casa-popup';
+  const opts=['1','2','3'];
+  let itemsHTML=`<span class="bp-lbl">Casa</span>`+opts.map(o=>`<button class="bp-item${m.casa===o?' sel':''}" data-c="${o}"><span class="bp-sym">${o}.</span><span class="bp-txt">Casa ${o}</span></button>`).join('');
+  if(m.casa) itemsHTML+=`<button class="bp-item" data-c=""><span class="bp-sym">×</span><span class="bp-txt">Remover</span></button>`;
+  popup.innerHTML=itemsHTML;
+  popup.querySelectorAll('.bp-item').forEach(btn=>{
+    btn.onclick=(e)=>{
+      e.stopPropagation();
+      m.casa=btn.dataset.c||null;
+      save();
+      popup.classList.remove('open'); openPopup=null;
+      rebuildStaff(sec);
+    };
+  });
+  wrap.appendChild(popup);
+  wrap.onclick=(e)=>{
+    e.stopPropagation();
+    if(openPopup&&openPopup!==popup) openPopup.classList.remove('open');
+    const isOpen=popup.classList.contains('open');
+    popup.classList.toggle('open',!isOpen); openPopup=isOpen?null:popup;
+  };
+  return wrap;
 }
 
 /* ── Section actions ── */

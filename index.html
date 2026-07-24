@@ -192,7 +192,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 
 /* ── Staff ── */
 .staff-row{display:flex;align-items:stretch;margin-bottom:6px;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-2)}
-.bl-wrap{display:flex;align-items:stretch;flex-shrink:0;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);position:relative;background:var(--surface)}
+.bl-wrap{display:flex;align-items:stretch;justify-content:center;flex-shrink:0;min-width:16px;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);position:relative;background:var(--surface);cursor:pointer}
 .bl-s{width:1.5px;background:var(--staff)}
 .bl-d{display:flex;gap:2.5px}
 .bl-d .b{width:1.5px;background:var(--staff)}
@@ -952,30 +952,29 @@ function makeEditableBarline(type,onSelect){
   inner.style.cssText='display:flex;align-items:stretch;height:100%;';
   inner.innerHTML=barlineHTML(type);
   wrap.appendChild(inner);
-  const popup=document.createElement('div'); popup.className='bl-popup';
-  popup.innerHTML=`<span class="bp-lbl">Tipo de barra</span>`+
-    BAR_TYPES.map(bt=>`<button class="bp-item${type===bt.id?' sel':''}" data-bt="${bt.id}"><span class="bp-sym">${bt.sym}</span><span class="bp-txt">${bt.label}</span></button>`).join('');
-  popup.querySelectorAll('.bp-item').forEach(btn=>{
-    btn.onclick=(e)=>{
-      e.stopPropagation();
-      const bt=btn.dataset.bt;
-      onSelect(bt);
-      inner.innerHTML=barlineHTML(bt);
-      popup.querySelectorAll('.bp-item').forEach(b=>b.classList.toggle('sel',b.dataset.bt===bt));
-      popup.classList.remove('open'); openPopup=null;
-    };
-  });
-  wrap.appendChild(popup);
   const trigger=document.createElement('div'); trigger.className='bl-trigger';
   trigger.innerHTML='<div class="bl-dot"></div>';
   trigger.onclick=(e)=>{
     e.stopPropagation();
-    if(openPopup&&openPopup!==popup)openPopup.classList.remove('open');
-    const isOpen=popup.classList.contains('open');
-    popup.classList.toggle('open',!isOpen); openPopup=isOpen?null:popup;
+    openBarPopup(trigger,type,(bt)=>{ onSelect(bt); inner.innerHTML=barlineHTML(bt); });
   };
   wrap.appendChild(trigger);
   return wrap;
+}
+function openBarPopup(anchorEl,currentType,onSelect){
+  closeFloatingPopup();
+  const popup=document.createElement('div');
+  popup.className='bl-popup open';
+  popup.id='floatingBarPopup';
+  popup.style.cssText='position:fixed;z-index:200;';
+  popup.innerHTML=`<span class="bp-lbl">Tipo de barra</span>`+
+    BAR_TYPES.map(bt=>`<button class="bp-item${currentType===bt.id?' sel':''}" data-bt="${bt.id}"><span class="bp-sym">${bt.sym}</span><span class="bp-txt">${bt.label}</span></button>`).join('');
+  document.body.appendChild(popup);
+  positionFloatingPopup(popup,anchorEl);
+  popup.querySelectorAll('.bp-item').forEach(btn=>{
+    btn.onclick=(e)=>{ e.stopPropagation(); onSelect(btn.dataset.bt); closeFloatingPopup(); };
+  });
+  setTimeout(()=>{ document.addEventListener('click',floatingPopupOutsideClick); },0);
 }
 function makeBarline(type,mIdx,sec){
   return makeEditableBarline(type,(bt)=>{ sec.measures[mIdx].bar=bt; save(); });
@@ -984,31 +983,54 @@ function makeClosingBarline(sec){
   return makeEditableBarline(sec.closingBar||'double',(bt)=>{ sec.closingBar=bt; save(); });
 }
 
+function positionFloatingPopup(popup,anchorEl){
+  const rect=anchorEl.getBoundingClientRect();
+  const popRect=popup.getBoundingClientRect();
+  let left=rect.left+rect.width/2-popRect.width/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-popRect.width-8));
+  let top=rect.bottom+4;
+  if(top+popRect.height>window.innerHeight-8) top=rect.top-popRect.height-4;
+  popup.style.left=left+'px';
+  popup.style.top=top+'px';
+}
+function floatingPopupOutsideClick(e){
+  const popup=document.getElementById('floatingBarPopup');
+  if(popup&&!popup.contains(e.target)) closeFloatingPopup();
+}
+function closeFloatingPopup(){
+  const popup=document.getElementById('floatingBarPopup');
+  if(popup) popup.remove();
+  document.removeEventListener('click',floatingPopupOutsideClick);
+}
+
 function makeCasaControl(m,gi,sec){
   const wrap=document.createElement('div'); wrap.className='casa-trigger'; wrap.title='Casa de repetição';
   wrap.innerHTML='<div class="casa-trigger-dot"></div>';
-  const popup=document.createElement('div'); popup.className='casa-popup';
+  wrap.onclick=(e)=>{ e.stopPropagation(); openCasaPopup(wrap,m,sec); };
+  return wrap;
+}
+function openCasaPopup(anchorEl,m,sec){
+  closeFloatingPopup();
+  const popup=document.createElement('div');
+  popup.className='bl-popup open';
+  popup.id='floatingBarPopup';
+  popup.style.cssText='position:fixed;z-index:200;';
   const opts=['1','2','3'];
   let itemsHTML=`<span class="bp-lbl">Casa</span>`+opts.map(o=>`<button class="bp-item${m.casa===o?' sel':''}" data-c="${o}"><span class="bp-sym">${o}.</span><span class="bp-txt">Casa ${o}</span></button>`).join('');
   if(m.casa) itemsHTML+=`<button class="bp-item" data-c=""><span class="bp-sym">×</span><span class="bp-txt">Remover</span></button>`;
   popup.innerHTML=itemsHTML;
+  document.body.appendChild(popup);
+  positionFloatingPopup(popup,anchorEl);
   popup.querySelectorAll('.bp-item').forEach(btn=>{
     btn.onclick=(e)=>{
       e.stopPropagation();
       m.casa=btn.dataset.c||null;
       save();
-      popup.classList.remove('open'); openPopup=null;
+      closeFloatingPopup();
       rebuildStaff(sec);
     };
   });
-  wrap.appendChild(popup);
-  wrap.onclick=(e)=>{
-    e.stopPropagation();
-    if(openPopup&&openPopup!==popup) openPopup.classList.remove('open');
-    const isOpen=popup.classList.contains('open');
-    popup.classList.toggle('open',!isOpen); openPopup=isOpen?null:popup;
-  };
-  return wrap;
+  setTimeout(()=>{ document.addEventListener('click',floatingPopupOutsideClick); },0);
 }
 
 /* ── Section actions ── */

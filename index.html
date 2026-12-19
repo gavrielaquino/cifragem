@@ -13,6 +13,7 @@
 </script>
 <title>Cifragem</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Playfair+Display:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -40,6 +41,8 @@ html[data-theme="dark"]{
   --staff:#e6ddd1;
   --radius:8px;
   --mh:54px;
+  --mw:220px;   /* largura padrão do compasso (equivale a 4 compassos por linha) */
+  --bw:18px;    /* largura fixa da barra de compasso */
   --sidebar:220px;
   --topbar:48px;
 }
@@ -78,6 +81,14 @@ body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var
 .logo span{color:var(--accent)}
 .vtag{font-size:10px;font-weight:600;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;background:var(--accent-glow);border:1px solid var(--accent);color:var(--accent-t);padding:3px 9px;border-radius:999px;letter-spacing:.05em}
 .tgap{flex:1}
+.tb-menu{position:relative}
+.tb-btn.tb-icon{padding:7px 10px}
+.bl-popup.tb-popup{top:calc(100% + 6px);right:0;left:auto;transform:none;min-width:230px;z-index:60}
+.bp-div{height:1px;background:var(--border);margin:3px 4px;flex-shrink:0}
+.bp-item.danger:hover{background:var(--danger-bg);color:var(--danger)}
+.bp-item:disabled{opacity:.4;cursor:default;pointer-events:none}
+.bp-foot{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);text-align:center;padding:5px 0 2px}
+.tb-popup .bp-sym{min-width:22px;display:inline-flex;justify-content:center}
 .tb-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);padding:7px 15px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;transition:background .1s,border-color .1s}
 .tb-btn:hover{background:var(--surface-2)}
 .tb-btn.prim{background:var(--yellow);border-color:var(--yellow);color:var(--on-accent);font-weight:700}
@@ -169,7 +180,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .tr-reset:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
 
 /* ── Sheet ── */
-.sheet{flex:1;padding:18px 22px 48px;overflow-y:auto}
+.sheet{flex:1;padding:18px 22px 48px;overflow-y:auto;overflow-x:auto}
 .add-sec-row{display:flex;justify-content:center;margin-top:20px}
 .add-sec-btn{border:1.5px dashed var(--border-2);background:none;color:var(--text-3);padding:9px 24px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;transition:all .1s}
 .add-sec-btn:hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}
@@ -196,9 +207,29 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .sec-rm{border:none;background:none;color:var(--text-3);cursor:pointer;font-size:16px;line-height:1;padding:0 3px;margin-left:1px;transition:color .1s}
 .sec-rm:hover{color:var(--danger)}
 
+/* ── Conta / nuvem ── */
+.tb-menu .tb-dot{position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);display:none;pointer-events:none}
+.tb-dot.ok{display:block;background:#4caf7d}.tb-dot.syncing,.tb-dot.offline{display:block;background:var(--yellow)}.tb-dot.error{display:block;background:var(--danger)}
+.acct-box{padding:2px 0}
+.acct-who{display:flex;flex-direction:column;gap:2px;padding:4px 8px 6px}
+.acct-mail{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.acct-status{font-family:'Inter',sans-serif;font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.acct-status i{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex-shrink:0}
+.acct-status.ok i{background:#4caf7d}.acct-status.syncing i,.acct-status.offline i{background:var(--yellow)}.acct-status.error i{background:var(--danger)}
+.auth-sub{font-size:12.5px;color:var(--text-2);line-height:1.55;margin:-6px 0 14px}
+.auth-lbl{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin:10px 0 4px}
+.auth-input{width:100%;box-sizing:border-box;border:1px solid var(--border-2);background:var(--surface-2);border-radius:var(--radius);padding:9px 12px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .1s}
+.auth-input:focus{border-color:var(--accent)}
+.auth-msg{min-height:18px;font-size:12px;line-height:1.45;margin:10px 0 2px;color:var(--text-2)}
+.auth-msg.err{color:var(--danger)}.auth-msg.ok{color:#2f8f5b}
+.auth-submit{width:100%;justify-content:center;margin-top:6px;padding:10px 15px}
+.auth-submit:disabled{opacity:.6;cursor:default}
+.auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.auth-link{background:none;border:none;padding:2px 0;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;color:var(--accent-t);text-decoration:underline}
+
 /* ── Staff ── */
-.staff-row{display:flex;align-items:stretch;margin-bottom:6px;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-2)}
-.bl-wrap{display:flex;align-items:stretch;justify-content:center;flex-shrink:0;min-width:16px;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);position:relative;background:var(--surface);cursor:pointer}
+.staff-row{display:flex;align-items:stretch;width:max-content;max-width:none;margin-bottom:6px;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-2)}
+.bl-wrap{display:flex;align-items:stretch;justify-content:center;flex:0 0 var(--bw);width:var(--bw);box-sizing:border-box;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);position:relative;background:var(--surface);cursor:pointer}
 .bl-s{width:1.5px;background:var(--staff)}
 .bl-d{display:flex;gap:2.5px}
 .bl-d .b{width:1.5px;background:var(--staff)}
@@ -222,13 +253,13 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .casa-popup{position:absolute;top:20px;left:2px;background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius);padding:5px;display:none;flex-direction:column;gap:2px;z-index:21;min-width:130px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
 .casa-popup.open{display:flex}
 
-.measure{flex:1;min-width:0;height:var(--mh);position:relative;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);display:flex;align-items:stretch}
+.measure{flex:0 0 var(--mw);width:var(--mw);min-width:0;height:var(--mh);position:relative;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);display:flex;align-items:stretch}
 .slots{display:flex;width:100%;align-items:center}
 .slot{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
 .slot+.slot::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:repeating-linear-gradient(to bottom,var(--border-2) 0,var(--border-2) 3px,transparent 3px,transparent 6px)}
 
-.slot-ctrls{display:flex;padding:4px 0 6px;background:var(--bg);border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);margin-bottom:8px}
-.slot-ctrl-cell{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 0}
+.slot-ctrls{display:flex;width:max-content;padding:4px 0 6px 1px;background:var(--bg);border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);margin-bottom:8px}
+.slot-ctrl-cell{flex:0 0 var(--mw);width:var(--mw);margin-right:var(--bw);display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 0}
 .slot-opt{border:1px solid var(--border);background:var(--surface);color:var(--text-3);font-size:10px;padding:1px 7px;cursor:pointer;font-family:'JetBrains Mono',monospace;border-radius:999px;line-height:1.6;transition:all .1s}
 .slot-opt:hover{border-color:var(--accent);color:var(--accent)}
 .slot-opt.active{background:var(--yellow);color:var(--on-accent);border-color:var(--yellow);font-weight:700}
@@ -335,9 +366,11 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 @media(max-width:640px){
   .app{grid-template-columns:1fr}
   .mobile-menu-btn{display:inline-flex}
-  .topbar{overflow-x:auto;scrollbar-width:none}
-  .topbar::-webkit-scrollbar{display:none}
   .tb-btn{flex-shrink:0}
+  .topbar .tb-btn .tb-lbl{display:none}
+  .topbar .tb-btn{padding:8px 10px}
+  .topbar{gap:6px;padding:0 10px}
+  .bl-popup.tb-popup{min-width:220px;max-width:calc(100vw - 20px)}
   .sidebar{
     position:fixed;top:var(--topbar);left:0;bottom:0;width:82vw;max-width:300px;
     transform:translateX(-100%);transition:transform .2s ease;z-index:50;
@@ -357,7 +390,8 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
   #songEditor{display:block!important}
   .meta-bar{background:#fff;border:none;padding:0 0 14px 0}
   .meta-card{background:#fff;border:1px solid #000}
-  .sheet{padding:0}
+  :root{--mw:148px}
+  .sheet{padding:0;overflow:visible}
   .staff-row{background:#fff;box-shadow:none;border-color:#000}
   .bl-wrap{background:#fff}
   .bl-trigger,.casa-trigger,.sec-ctrl,.sec-action,.sec-rm,.add-sec-row,.del-btn,.slot-ctrls,.sec-drag-handle{display:none!important}
@@ -373,43 +407,44 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
   </button>
   <div class="logo">cifra<span>gem</span></div>
-  <span class="vtag">v1.5</span>
   <div class="tgap"></div>
-  <button class="tb-btn ghost" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar tema">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="themeIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-    <span id="themeLabel">Claro</span>
+  <button class="tb-btn ghost" id="viewToggleBtn" onclick="toggleView()" title="Alternar entre editar e visualizar" aria-label="Visualizar">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="tb-lbl">Visualizar</span>
   </button>
-  <button class="tb-btn ghost" onclick="openHelp()" title="Dicas rápidas">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    Dicas
+  <button class="tb-btn ghost" onclick="openDict()" title="Dicionário de acordes" aria-label="Dicionário de acordes">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="tb-lbl">Dicionário</span>
   </button>
-  <button class="tb-btn ghost" onclick="openDict()" title="Dicionário de acordes">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Dicionário
-  </button>
-  <div style="position:relative">
-    <button class="tb-btn ghost" onclick="toggleBackupMenu(event)" title="Backup">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Backup
+  <div class="tb-menu">
+    <button class="tb-btn prim" onclick="toggleMenu(event,'exportMenu')" title="Exportar ou compartilhar a música" aria-label="Exportar" aria-haspopup="true">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="tb-lbl">Exportar</span><span class="tb-lbl"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
     </button>
-    <div class="bl-popup" id="backupMenu" style="top:calc(100% + 4px);left:0;transform:none">
-      <button class="bp-item" onclick="exportBackup()"><span class="bp-sym">↓</span><span class="bp-txt">Exportar tudo</span></button>
-      <button class="bp-item" onclick="triggerImport()"><span class="bp-sym">↑</span><span class="bp-txt">Importar backup</span></button>
+    <div class="bl-popup tb-popup" id="exportMenu">
+      <button class="bp-item" onclick="exportPDF()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span class="bp-txt">Baixar PDF</span></button>
+      <button class="bp-item" onclick="printSong()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span><span class="bp-txt">Imprimir</span></button>
+      <div class="bp-div"></div>
+      <button class="bp-item" onclick="shareSongLink()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="bp-txt">Copiar link para compartilhar</span></button>
+      <button class="bp-item" onclick="exportSingleSong()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="bp-txt">Salvar arquivo da música</span></button>
+    </div>
+  </div>
+  <div class="tb-menu">
+    <button class="tb-btn ghost tb-icon" onclick="toggleMenu(event,'optionsMenu')" title="Opções" aria-label="Opções" aria-haspopup="true">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
+    <span class="tb-dot" id="cloudDot"></span>
+    </button>
+    <div class="bl-popup tb-popup" id="optionsMenu">
+      <div class="acct-box" id="acctBox"></div>
+      <div class="bp-div"></div>
+      <button class="bp-item" onclick="toggleTheme()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="themeIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span><span class="bp-txt" id="themeLabel">Tema escuro</span></button>
+      <button class="bp-item" onclick="openHelp()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="bp-txt">Dicas rápidas</span></button>
+      <div class="bp-div"></div>
+      <button class="bp-item" onclick="exportBackup()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span class="bp-txt">Backup: exportar tudo</span></button>
+      <button class="bp-item" onclick="triggerImport()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="bp-txt">Backup: importar</span></button>
+      <div class="bp-div"></div>
+      <button class="bp-item danger" id="deleteSongItem" onclick="deleteSong()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span><span class="bp-txt">Excluir esta música</span></button>
+      <div class="bp-foot">Cifragem v1.5</div>
     </div>
   </div>
   <input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImportFile(event)"/>
-  <button class="tb-btn ghost" id="viewToggleBtn" onclick="toggleView()">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-    Visualizar
-  </button>
-  <button class="tb-btn ghost" onclick="printSong()">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-    Imprimir
-  </button>
-  <button class="tb-btn prim" onclick="exportPDF()">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    PDF
-  </button>
 </header>
 
 <aside class="sidebar">
@@ -456,14 +491,6 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
           <input class="key-input" id="fKey" placeholder="G maior" oninput="saveMeta()"/>
         </div>
       </div>
-      <div style="position:relative">
-        <button class="del-btn" onclick="toggleShareMenu(event)" style="border-color:var(--accent);color:var(--accent-t)">Compartilhar</button>
-        <div class="bl-popup" id="shareMenu" style="top:calc(100% + 4px);right:0;left:auto;transform:none">
-          <button class="bp-item" onclick="shareSongLink()"><span class="bp-sym">🔗</span><span class="bp-txt">Copiar link</span></button>
-          <button class="bp-item" onclick="exportSingleSong()"><span class="bp-sym">↓</span><span class="bp-txt">Exportar arquivo</span></button>
-        </div>
-      </div>
-      <button class="del-btn" onclick="deleteSong()">Excluir</button>
     </div>
 
     <!-- Transpose bar -->
@@ -484,6 +511,29 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
   </div>
 </main>
 </div>
+<div class="modal-backdrop" id="authModal" onclick="if(event.target===this)closeAuth()">
+  <div class="modal-card">
+    <div class="modal-title" id="authTitle">Entrar</div>
+    <p class="auth-sub" id="authSub"></p>
+    <form id="authForm" onsubmit="submitAuth(event)" novalidate>
+      <div id="authEmailWrap">
+        <label class="auth-lbl" for="authEmail">E-mail</label>
+        <input class="auth-input" id="authEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"/>
+      </div>
+      <div id="authPassWrap">
+        <label class="auth-lbl" for="authPass" id="authPassLbl">Senha</label>
+        <input class="auth-input" id="authPass" type="password" autocomplete="current-password"/>
+      </div>
+      <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
+      <button class="tb-btn prim auth-submit" id="authSubmit" type="submit">Entrar</button>
+    </form>
+    <div class="auth-links">
+      <button type="button" class="auth-link" id="authSwitch" onclick="setAuthMode(authMode==='login'?'signup':'login')">Criar conta</button>
+      <button type="button" class="auth-link" id="authForgot" onclick="setAuthMode('forgot')">Esqueci a senha</button>
+    </div>
+    <button class="tb-btn ghost modal-close" type="button" onclick="closeAuth()">Agora não</button>
+  </div>
+</div>
 <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)closeHelp()">
   <div class="modal-card">
     <div class="modal-title">Dicas rápidas</div>
@@ -493,8 +543,9 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
     <div class="modal-tip"><span class="modal-tip-icon">🎹</span><div><b>Transpor:</b> use os botões +/− ou escolha direto o tom de destino na barra de transposição.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">📋</span><div><b>Repertórios:</b> na aba "Repertórios" da sidebar, crie uma lista para o culto e adicione músicas pelo botão "+" que aparece ao passar o mouse sobre cada item da biblioteca.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">⠿</span><div><b>Reordenar seções:</b> arraste o ícone de seis pontinhos ao lado do nome de cada seção para mudar a ordem (ex: trocar Refrão e Ponte de lugar).</div></div>
-    <div class="modal-tip"><span class="modal-tip-icon">🔗</span><div><b>Compartilhar:</b> use o botão "Compartilhar" para copiar um link direto dessa música ou exportar um arquivo — quem abrir importa a música automaticamente, sem afetar as suas.</div></div>
-    <div class="modal-tip"><span class="modal-tip-icon">💾</span><div><b>Backup:</b> use o botão "Backup" no topo para exportar todas as músicas em um arquivo, ou importar um backup salvo antes.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">🔗</span><div><b>Compartilhar:</b> use o botão "Exportar" (amarelo, no topo) e escolha "Copiar link" ou "Salvar arquivo da música" — quem abrir importa a música automaticamente, sem afetar as suas.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">💾</span><div><b>Backup:</b> abra o menu "Opções" (os três pontinhos, no topo) para exportar todas as músicas em um arquivo ou importar um backup salvo antes.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">☁️</span><div><b>Nuvem:</b> no menu "Opções" (três pontinhos) entre ou crie uma conta para guardar suas músicas e repertórios online e abri-los em qualquer aparelho. Sem conta, tudo continua salvo só neste navegador.</div></div>
     <button class="tb-btn ghost modal-close" onclick="closeHelp()">Fechar</button>
   </div>
 </div>
@@ -523,10 +574,10 @@ function applyThemeIcon(theme){
   if(!icon||!label) return;
   if(theme==='light'){
     icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-    label.textContent = 'Escuro';
+    label.textContent = 'Tema escuro';
   } else {
     icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
-    label.textContent = 'Claro';
+    label.textContent = 'Tema claro';
   }
 }
 function toggleTheme(){
@@ -543,11 +594,11 @@ let cur=null, openPopup=null, viewMode=false;
 
 const SETLIST_STORE='cifragem_setlists_v1';
 let setlists=(()=>{ try{ return JSON.parse(localStorage.getItem(SETLIST_STORE))||[]; }catch{ return []; } })();
-function saveSetlists(){ localStorage.setItem(SETLIST_STORE,JSON.stringify(setlists)); }
+function saveSetlists(){ localStorage.setItem(SETLIST_STORE,JSON.stringify(setlists)); scheduleSync(); }
 let sidebarTab='lib', activeSetlistId=null, searchQuery='';
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
-function save(){ localStorage.setItem(STORE,JSON.stringify(songs)); }
+function save(){ localStorage.setItem(STORE,JSON.stringify(songs)); scheduleSync(); }
 function song(){ return songs.find(s=>s.id===cur); }
 function defaultMeasure(){ return {slots:1,bar:'single',chords:{},casa:null}; }
 
@@ -1147,7 +1198,9 @@ function newSong(){
 }
 
 function deleteSong(){
-  if(!cur||!confirm('Excluir esta música?')) return;
+  if(!cur){ toast('Selecione uma música primeiro.'); return; }
+  if(viewMode){ toast('Saia do modo Visualizar para excluir.'); return; }
+  if(!confirm('Excluir esta música?')) return;
   songs=songs.filter(s=>s.id!==cur);
   setlists.forEach(sl=>{ sl.songIds=sl.songIds.filter(id=>id!==cur); });
   saveSetlists();
@@ -1276,17 +1329,22 @@ function decodeSongFromURL(encoded){
   const json=decodeURIComponent(escape(atob(b64)));
   return JSON.parse(json);
 }
-function toggleShareMenu(e){
+function closeMenus(){ if(openPopup){ openPopup.classList.remove('open'); openPopup=null; } }
+function toggleMenu(e,id){
   e.stopPropagation();
-  const menu=document.getElementById('shareMenu');
+  const menu=document.getElementById(id);
   if(openPopup&&openPopup!==menu) openPopup.classList.remove('open');
   const isOpen=menu.classList.contains('open');
+  if(!isOpen&&id==='optionsMenu'){
+    const d=document.getElementById('deleteSongItem');
+    if(d) d.disabled=!cur||viewMode;
+  }
   menu.classList.toggle('open',!isOpen);
   openPopup=isOpen?null:menu;
 }
 function shareSongLink(){
   const s=song(); if(!s) return;
-  document.getElementById('shareMenu').classList.remove('open'); openPopup=null;
+  closeMenus();
   const encoded=encodeSongForURL(s);
   const url=location.origin+location.pathname+'?song='+encoded;
   const longNote=url.length>6000?' (link longo — pode falhar em alguns apps)':'';
@@ -1300,7 +1358,7 @@ function shareSongLink(){
 }
 function exportSingleSong(){
   const s=song(); if(!s) return;
-  document.getElementById('shareMenu').classList.remove('open'); openPopup=null;
+  closeMenus();
   const data=JSON.stringify([s],null,2);
   const blob=new Blob([data],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -1337,14 +1395,6 @@ function checkURLSharedSong(){
   }
 }
 
-function toggleBackupMenu(e){
-  e.stopPropagation();
-  const menu=document.getElementById('backupMenu');
-  if(openPopup&&openPopup!==menu) openPopup.classList.remove('open');
-  const isOpen=menu.classList.contains('open');
-  menu.classList.toggle('open',!isOpen);
-  openPopup=isOpen?null:menu;
-}
 function exportBackup(){
   const data=JSON.stringify(songs,null,2);
   const blob=new Blob([data],{type:'application/json'});
@@ -1354,11 +1404,11 @@ function exportBackup(){
   a.href=url; a.download=`cifragem-backup-${ymd}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  document.getElementById('backupMenu').classList.remove('open'); openPopup=null;
+  closeMenus();
   toast('Backup exportado.');
 }
 function triggerImport(){
-  document.getElementById('backupMenu').classList.remove('open'); openPopup=null;
+  closeMenus();
   document.getElementById('importFile').click();
 }
 function handleImportFile(e){
@@ -1406,8 +1456,9 @@ function toggleView(){
   editor.classList.toggle('view-mode',viewMode);
   btn.classList.toggle('active',viewMode);
   btn.innerHTML=viewMode
-    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Editar'
-    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Visualizar';
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg><span class="tb-lbl">Editar</span>'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="tb-lbl">Visualizar</span>';
+  btn.setAttribute('aria-label',viewMode?'Editar':'Visualizar');
   syncChordInputsReadOnly();
 }
 
@@ -1751,7 +1802,7 @@ function buildStaff(container,sec){
       }
     });
     const ctrlRow=document.createElement('div'); ctrlRow.className='slot-ctrls';
-    ctrlRow.appendChild(Object.assign(document.createElement('div'),{style:'width:8px;flex-shrink:0'}));
+    ctrlRow.appendChild(Object.assign(document.createElement('div'),{style:'width:var(--bw);flex-shrink:0'}));
     rowM.forEach(m=>{
       const cell=document.createElement('div'); cell.className='slot-ctrl-cell';
       const lbl=document.createElement('span'); lbl.className='slot-ctrl-lbl'; lbl.textContent='lacunas:';
@@ -1932,7 +1983,8 @@ function exportPDF(){
     const lastBT=trailingType;
     let totalBarW=barW(rowM[0].bar||'single')+barW(lastBT);
     for(let i=1;i<rowM.length;i++)totalBarW+=barW('single');
-    const mw=(CW-totalBarW)/rowM.length;
+    const mwStd=(CW-2*4.5-3*.8)/4;               // largura padrão = linha cheia (4 compassos)
+    const mw=Math.min(mwStd,(CW-totalBarW)/rowM.length); // linhas curtas ficam alinhadas à esquerda
     let cx=ML;
     rowM.forEach((m,i)=>{
       const bt=m.bar||'single',bw=barW(bt);
@@ -2037,9 +2089,315 @@ function collectSongChords(s){
 function x(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
 
+/* ── Nuvem (Supabase): login + sincronização ── */
+/* Só a chave PÚBLICA (publishable) fica aqui. A segurança vem do RLS no banco:
+   cada usuário só lê/grava as próprias linhas. Nunca coloque a service_role neste arquivo. */
+const SB_URL='https://bklmmomxsgzvvbesljta.supabase.co';
+const SB_KEY='sb_publishable_5Xb1JI0BQaSdfiypy_z0HA_dn_fQJnD';
+const SYNC_STORE='cifragem_sync_v1';
+const SYNC_KINDS={
+  songs:{get:()=>songs,set:v=>{songs=v;}},
+  setlists:{get:()=>setlists,set:v=>{setlists=v;}}
+};
+function freshSyncState(uid){ return {uid:uid||null,meta:{songs:{},setlists:{}},cursor:{songs:null,setlists:null},lastSync:0}; }
+function loadSyncState(){
+  try{ const st=JSON.parse(localStorage.getItem(SYNC_STORE)); if(st&&st.meta&&st.meta.songs&&st.meta.setlists&&st.cursor) return st; }catch(e){}
+  return freshSyncState(null);
+}
+let sb=null, sbUser=null, syncState=loadSyncState();
+let syncBusy=false, syncAgain=false, syncTimer=null, syncStatus='off', syncErrShown=false;
+const remoteTouched=new Set();
+function saveSyncState(){ try{ localStorage.setItem(SYNC_STORE,JSON.stringify(syncState)); }catch(e){} }
+function persistAll(){
+  try{ localStorage.setItem(STORE,JSON.stringify(songs)); localStorage.setItem(SETLIST_STORE,JSON.stringify(setlists)); }catch(e){}
+}
+/* hash rápido (cyrb53) para detectar o que mudou localmente */
+function cyrb53(str){
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);
+}
+function scheduleSync(ms){
+  if(!sb||!sbUser) return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(syncNow,ms==null?1500:ms);
+  if(syncStatus==='ok') setSyncStatus('pending');
+}
+/* Compara cada item com o que já foi sincronizado: novo/alterado/apagado => "sujo" (d) */
+function detectLocalChanges(){
+  const now=Date.now();
+  for(const k in SYNC_KINDS){
+    const arr=SYNC_KINDS[k].get(), meta=syncState.meta[k], seen=new Set();
+    arr.forEach(it=>{
+      if(!it||!it.id) return;
+      seen.add(it.id);
+      const h=cyrb53(JSON.stringify(it)), m=meta[it.id];
+      if(!m||m.del||m.h!==h) meta[it.id]={h,u:now,d:1};
+    });
+    for(const id in meta){
+      const m=meta[id];
+      if(!seen.has(id)&&!m.del) meta[id]={h:m.h,u:now,d:1,del:1};
+    }
+  }
+}
+function countDirty(){
+  let n=0;
+  for(const k in SYNC_KINDS) for(const id in syncState.meta[k]) if(syncState.meta[k][id].d) n++;
+  return n;
+}
+/* Aplica uma linha vinda da nuvem. Vence o registro mais recente (last-write-wins). */
+function applyRemote(k,row){
+  const K=SYNC_KINDS[k], meta=syncState.meta[k], m=meta[row.id], ru=Number(row.client_updated_at)||0;
+  if(m&&m.u>=ru&&!(m.d&&m.u===ru)) return false;      // local é mais novo (ou é o eco do que eu enviei)
+  const arr=K.get().slice(), idx=arr.findIndex(i=>i&&i.id===row.id);
+  if(row.deleted){
+    if(idx>=0) arr.splice(idx,1);
+    meta[row.id]={h:'',u:ru,del:1};
+  } else {
+    const item=row.data;
+    if(!item||typeof item!=='object'||Array.isArray(item)) return false;
+    item.id=row.id;
+    if(k==='songs'&&!Array.isArray(item.sections)) return false;
+    if(idx>=0) arr[idx]=item; else arr.push(item);
+    meta[row.id]={h:cyrb53(JSON.stringify(item)),u:ru};
+  }
+  K.set(arr); remoteTouched.add(k+':'+row.id);
+  return true;
+}
+async function pullAll(){
+  let changed=false; const PAGE=500;
+  for(const k in SYNC_KINDS){
+    let guard=0;
+    for(;;){
+      let q=sb.from(k).select('id,data,client_updated_at,deleted,updated_at').order('updated_at',{ascending:true}).order('id',{ascending:true}).limit(PAGE);
+      if(syncState.cursor[k]) q=q.gte('updated_at',syncState.cursor[k]);
+      const {data,error}=await q;
+      if(error) throw error;
+      if(!data||!data.length) break;
+      data.forEach(r=>{ if(applyRemote(k,r)) changed=true; });
+      const last=data[data.length-1].updated_at;
+      const advanced=last!==syncState.cursor[k];
+      syncState.cursor[k]=last;
+      if(data.length<PAGE||!advanced||++guard>200) break;
+    }
+  }
+  return changed;
+}
+async function pushDirty(){
+  for(const k in SYNC_KINDS){
+    const meta=syncState.meta[k], arr=SYNC_KINDS[k].get(), rows=[];
+    for(const id in meta){
+      const m=meta[id]; if(!m.d) continue;
+      if(m.del) rows.push({m,r:{user_id:sbUser.id,id,data:{},client_updated_at:m.u,deleted:true}});
+      else { const it=arr.find(i=>i&&i.id===id); if(it) rows.push({m,r:{user_id:sbUser.id,id,data:it,client_updated_at:m.u,deleted:false}}); }
+    }
+    for(let i=0;i<rows.length;i+=25){
+      const chunk=rows.slice(i,i+25);
+      const {error}=await sb.from(k).upsert(chunk.map(c=>c.r),{onConflict:'user_id,id'});
+      if(error) throw error;
+      chunk.forEach(c=>{ if(meta[c.r.id]===c.m) delete c.m.d; });   // se mudou durante o envio, continua pendente
+    }
+  }
+}
+function refreshAfterRemote(){
+  if(activeSetlistId&&!setlists.find(l=>l.id===activeSetlistId)) activeSetlistId=null;
+  const curGone=cur&&!songs.find(s=>s.id===cur);
+  const curChanged=cur&&remoteTouched.has('songs:'+cur);
+  remoteTouched.clear();
+  renderSidebar();
+  if(curGone){ cur=null; if(songs.length) selectSong(songs[0].id); else renderEditor(); }
+  else if(curChanged){ renderEditor(); }
+  else if(!cur&&songs.length) selectSong(songs[0].id);
+}
+async function syncNow(){
+  if(!sb||!sbUser) return;
+  if(syncBusy){ syncAgain=true; return; }
+  syncBusy=true; clearTimeout(syncTimer); setSyncStatus('syncing');
+  try{
+    detectLocalChanges(); saveSyncState();
+    const changed=await pullAll();
+    if(changed){ persistAll(); refreshAfterRemote(); }
+    detectLocalChanges();
+    await pushDirty();
+    syncState.lastSync=Date.now(); syncErrShown=false;
+    setSyncStatus(countDirty()?'pending':'ok');
+  }catch(err){
+    console.warn('sync:',err);
+    const offline=!navigator.onLine||/fetch|network|Failed/i.test(String(err&&err.message));
+    setSyncStatus(offline?'offline':'error');
+    if(!offline&&!syncErrShown){ syncErrShown=true; toast('Não foi possível sincronizar agora. Tentaremos de novo.'); }
+  }finally{
+    saveSyncState(); syncBusy=false;
+    if(syncAgain){ syncAgain=false; scheduleSync(800); }
+  }
+}
+function setSyncStatus(st){
+  syncStatus=st;
+  const dot=document.getElementById('cloudDot');
+  if(dot){ dot.className='tb-dot'+(st==='off'?'':' '+(st==='pending'?'syncing':st)); }
+  const el=document.getElementById('acctStatus');
+  if(el) renderAcctStatus(el);
+}
+function renderAcctStatus(el){
+  const hhmm=syncState.lastSync?new Date(syncState.lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  const map={ok:['ok','Sincronizado'+(hhmm?' às '+hhmm:'')],syncing:['syncing','Sincronizando…'],pending:['syncing','Alterações a enviar…'],
+    offline:['offline','Sem conexão — alterações pendentes'],error:['error','Erro ao sincronizar'],off:['','']};
+  const [cls,txt]=map[syncStatus]||map.off;
+  el.className='acct-status '+cls; el.innerHTML='<i></i>'; el.appendChild(document.createTextNode(txt));
+}
+function updateAccountUI(){
+  const box=document.getElementById('acctBox'); if(!box) return;
+  box.innerHTML='';
+  const mk=(sym,txt,fn)=>{
+    const b=document.createElement('button'); b.className='bp-item'; b.type='button';
+    b.innerHTML='<span class="bp-sym">'+sym+'</span><span class="bp-txt"></span>'; b.lastChild.textContent=txt; b.onclick=fn; return b;
+  };
+  const cloud='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>';
+  const refresh='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+  const out='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+  if(!sb){
+    const b=mk(cloud,'Nuvem indisponível (sem conexão)',()=>{}); b.disabled=true; box.appendChild(b); return;
+  }
+  if(!sbUser){
+    box.appendChild(mk(cloud,'Entrar / criar conta (sincronizar)',()=>{ closeMenus(); openAuth('login'); })); return;
+  }
+  const who=document.createElement('div'); who.className='acct-who';
+  const mail=document.createElement('div'); mail.className='acct-mail'; mail.textContent=sbUser.email||'Conta'; mail.title=sbUser.email||'';
+  const st=document.createElement('div'); st.id='acctStatus';
+  who.appendChild(mail); who.appendChild(st); box.appendChild(who); renderAcctStatus(st);
+  box.appendChild(mk(refresh,'Sincronizar agora',()=>{ closeMenus(); syncNow(); }));
+  box.appendChild(mk(out,'Sair da conta',()=>{ closeMenus(); cloudSignOut(); }));
+}
+/* ── Janela de login ── */
+let authMode='login', authBusy=false;
+function openAuth(mode){
+  if(!sb){ toast('Nuvem indisponível: verifique a conexão e recarregue.'); return; }
+  setAuthMode(mode||'login');
+  document.getElementById('authModal').classList.add('open');
+  setTimeout(()=>{ const f=document.getElementById(mode==='recovery'?'authPass':'authEmail'); if(f) f.focus(); },50);
+}
+function closeAuth(){ document.getElementById('authModal').classList.remove('open'); authBusy=false; }
+function setAuthMsg(txt,cls){ const m=document.getElementById('authMsg'); m.textContent=txt||''; m.className='auth-msg'+(cls?' '+cls:''); }
+function setAuthMode(mode){
+  authMode=mode; setAuthMsg('');
+  const T={login:['Entrar','Salve suas cifras na nuvem e abra em qualquer aparelho. Suas músicas ficam privadas: só você acessa.','Entrar'],
+    signup:['Criar conta','Use seu e-mail e uma senha de pelo menos 8 caracteres. As músicas deste navegador serão enviadas para a conta.','Criar conta'],
+    forgot:['Redefinir senha','Informe seu e-mail e enviaremos um link para criar uma nova senha.','Enviar link'],
+    recovery:['Nova senha','Escolha uma nova senha (mínimo de 8 caracteres).','Salvar senha']}[mode];
+  document.getElementById('authTitle').textContent=T[0];
+  document.getElementById('authSub').textContent=T[1];
+  document.getElementById('authSubmit').textContent=T[2];
+  document.getElementById('authEmailWrap').style.display=mode==='recovery'?'none':'';
+  document.getElementById('authPassWrap').style.display=(mode==='forgot')?'none':'';
+  document.getElementById('authPassLbl').textContent=mode==='recovery'?'Nova senha':'Senha';
+  document.getElementById('authPass').autocomplete=(mode==='login')?'current-password':'new-password';
+  document.getElementById('authSwitch').textContent=mode==='login'?'Criar conta':'Já tenho conta';
+  document.getElementById('authSwitch').style.display=(mode==='recovery')?'none':'';
+  document.getElementById('authForgot').style.display=(mode==='login')?'':'none';
+}
+function authErrorText(err){
+  const m=String((err&&err.message)||err||''), c=(err&&err.code)||'';
+  if(/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if(/not confirmed/i.test(m)||c==='email_not_confirmed') return 'Confirme seu e-mail primeiro: procure o link na caixa de entrada (e no spam).';
+  if(c==='over_email_send_rate_limit'||/rate limit/i.test(m)) return 'Muitos e-mails enviados. Aguarde alguns minutos e tente de novo.';
+  if(/already registered/i.test(m)||c==='user_already_exists') return 'Este e-mail já tem conta. Use "Entrar".';
+  if(/password/i.test(m)&&/(short|least|weak|characters)/i.test(m)) return 'Senha fraca ou curta demais. Use 8 caracteres ou mais.';
+  if(/fetch|network/i.test(m)) return 'Sem conexão com a internet.';
+  return 'Não foi possível concluir. Tente novamente.';
+}
+async function submitAuth(ev){
+  ev.preventDefault(); if(authBusy||!sb) return;
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPass').value;
+  const needEmail=authMode!=='recovery';
+  if(needEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setAuthMsg('Digite um e-mail válido.','err'); return; }
+  if(authMode!=='forgot'&&!pass){ setAuthMsg('Digite a senha.','err'); return; }
+  if((authMode==='signup'||authMode==='recovery')&&pass.length<8){ setAuthMsg('A senha precisa ter pelo menos 8 caracteres.','err'); return; }
+  authBusy=true; const btn=document.getElementById('authSubmit'); btn.disabled=true; setAuthMsg('Aguarde…');
+  const back=location.origin+location.pathname;
+  try{
+    if(authMode==='login'){
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error) throw error;
+      document.getElementById('authPass').value='';          // o restante acontece em onAuthStateChange
+      setAuthMsg('');
+    } else if(authMode==='signup'){
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:back}});
+      if(error) throw error;
+      if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0) throw {code:'user_already_exists',message:'already registered'};
+      if(!data.session){ setAuthMsg('Enviamos um link de confirmação para '+email+'. Abra o e-mail, confirme e depois use "Entrar".','ok'); document.getElementById('authPass').value=''; }
+    } else if(authMode==='forgot'){
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      if(error) throw error;
+      setAuthMsg('Se este e-mail tiver conta, o link para redefinir a senha já está a caminho.','ok');
+    } else if(authMode==='recovery'){
+      const {error}=await sb.auth.updateUser({password:pass});
+      if(error) throw error;
+      document.getElementById('authPass').value=''; closeAuth(); toast('Senha atualizada!');
+      try{ history.replaceState({},'',location.pathname); }catch(e){}
+    }
+  }catch(err){ setAuthMsg(authErrorText(err),'err'); }
+  finally{ authBusy=false; btn.disabled=false; }
+}
+/* ── Entrada / saída ── */
+function onSignedIn(){
+  if(!sbUser) return;
+  if(syncState.uid&&syncState.uid!==sbUser.id){
+    // outra conta já usou este aparelho
+    if((songs.length||setlists.length)&&!confirm('Este aparelho tem músicas de outra conta.\n\nOK = adicioná-las à conta '+(sbUser.email||'atual')+'\nCancelar = descartá-las deste aparelho')){
+      songs=[]; setlists=[]; cur=null; activeSetlistId=null; persistAll();
+    }
+    syncState=freshSyncState(sbUser.id);
+    refreshAfterRemote();
+  } else if(!syncState.uid){ syncState.uid=sbUser.id; }
+  saveSyncState();
+  if(document.getElementById('authModal').classList.contains('open')&&authMode!=='recovery'){ closeAuth(); toast('Conta conectada. Sincronizando…'); }
+  syncNow();
+}
+async function cloudSignOut(){
+  if(!sb||!sbUser) return;
+  try{ await syncNow(); }catch(e){}
+  detectLocalChanges();
+  const pending=countDirty();
+  let wipe=false;
+  if(pending){ alert('Há alterações que ainda não foram enviadas à nuvem. Você sairá da conta, mas as músicas continuarão neste aparelho.'); }
+  else wipe=!confirm('Sair da conta.\n\nOK = manter as músicas neste aparelho\nCancelar = remover as músicas deste aparelho (continuam salvas na nuvem)');
+  await sb.auth.signOut({scope:'local'});
+  if(wipe){
+    songs=[]; setlists=[]; cur=null; activeSetlistId=null; persistAll();
+    syncState=freshSyncState(null); saveSyncState();
+    renderSidebar(); renderEditor();
+  }
+  toast('Você saiu da conta.');
+}
+function initCloud(){
+  updateAccountUI();
+  if(!window.supabase||!window.supabase.createClient){ setSyncStatus('off'); return; }
+  try{
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  }catch(e){ console.warn(e); sb=null; updateAccountUI(); return; }
+  updateAccountUI();
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const prev=sbUser&&sbUser.id;
+    sbUser=session?session.user:null;
+    setTimeout(()=>{                                     // nunca chamar o supabase direto dentro do callback
+      updateAccountUI();
+      if(ev==='PASSWORD_RECOVERY'){ openAuth('recovery'); return; }
+      if(!sbUser){ setSyncStatus('off'); return; }
+      if(ev==='INITIAL_SESSION'||(ev==='SIGNED_IN'&&sbUser.id!==prev)) onSignedIn();
+    },0);
+  });
+  window.addEventListener('online',()=>scheduleSync(500));
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&sbUser&&Date.now()-(syncState.lastSync||0)>30000) scheduleSync(300); });
+  setInterval(()=>{ if(document.visibilityState==='visible'&&sbUser&&!syncBusy&&Date.now()-(syncState.lastSync||0)>120000) syncNow(); },60000);
+}
+
 /* ── Init ── */
 applyThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
 const sharedSongId=checkURLSharedSong();
+initCloud();
 renderSidebar();
 if(sharedSongId) selectSong(sharedSongId);
 else if(songs.length) selectSong(songs[0].id);

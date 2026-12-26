@@ -1,0 +1,32 @@
+name: Manter banco do Supabase ativo
+
+# O plano grátis do Supabase pausa o projeto depois de 7 dias sem uso.
+# Esta rotina lê a tabela public.keepalive (uma linha, leitura pública)
+# a cada 3 horas, para o banco do Cifragem não ser pausado.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler a tabela keepalive
+        env:
+          SB_URL: https://bklmmomxsgzvvbesljta.supabase.co
+          # Chave pública (publishable), a mesma que já está no index.html.
+          SB_KEY: sb_publishable_5Xb1JI0BQaSdfiypy_z0HA_dn_fQJnD
+        run: |
+          resp=$(curl -sS --retry 3 --retry-delay 10 \
+            -H "apikey: $SB_KEY" \
+            -H "Authorization: Bearer $SB_KEY" \
+            "$SB_URL/rest/v1/keepalive?select=id" -w '\n%{http_code}')
+          code=$(echo "$resp" | tail -n1)
+          body=$(echo "$resp" | head -n -1)
+          echo "HTTP $code: $body"
+          if [ "$code" != "200" ] || [ "$body" = "[]" ]; then
+            echo "::error::O ping não leu a tabela keepalive. Se o projeto estiver pausado, retome no painel do Supabase (Resume project)."
+            exit 1
+          fi

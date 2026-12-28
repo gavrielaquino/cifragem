@@ -336,7 +336,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .bp-txt{font-family:'Inter',sans-serif;font-weight:500}
 
 /* ── Toast ── */
-.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999;max-width:min(420px,calc(100vw - 40px))}
 .toast.show{opacity:1}
 
 /* ── Help modal ── */
@@ -477,6 +477,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
       <div class="bp-div"></div>
       <button class="bp-item" onclick="shareSongLink()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="bp-txt">Copiar link para compartilhar</span></button>
       <button class="bp-item" onclick="exportSingleSong()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="bp-txt">Salvar arquivo da música</span></button>
+      <button class="bp-item" onclick="exportDavidco()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="bp-txt">Exportar cifra para o Harmoniza</span></button>
     </div>
   </div>
   <div class="tb-menu">
@@ -492,13 +493,13 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
       <button class="bp-item" onclick="openHelp()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="bp-txt">Dicas rápidas</span></button>
       <div class="bp-div"></div>
       <button class="bp-item" onclick="exportBackup()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span class="bp-txt">Backup: exportar tudo</span></button>
-      <button class="bp-item" onclick="triggerImport()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="bp-txt">Backup: importar</span></button>
+      <button class="bp-item" onclick="triggerImport()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="bp-txt">Importar backup ou cifra</span></button>
       <div class="bp-div"></div>
       <button class="bp-item danger" id="deleteSongItem" onclick="deleteSong()"><span class="bp-sym"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span><span class="bp-txt">Excluir esta música</span></button>
       <div class="bp-foot">Cifragem v1.5</div>
     </div>
   </div>
-  <input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImportFile(event)"/>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)"/>
 </header>
 
 <aside class="sidebar">
@@ -686,6 +687,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
     <div class="modal-tip"><span class="modal-tip-icon">⠿</span><div><b>Reordenar seções:</b> arraste o ícone de seis pontinhos ao lado do nome de cada seção para mudar a ordem (ex: trocar Refrão e Ponte de lugar).</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">🔗</span><div><b>Compartilhar:</b> use o botão "Exportar" (amarelo, no topo) e escolha "Copiar link" ou "Salvar arquivo da música" — quem abrir importa a música automaticamente, sem afetar as suas.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">💾</span><div><b>Backup:</b> abra o menu "Opções" (os três pontinhos, no topo) para exportar todas as músicas em um arquivo ou importar um backup salvo antes.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">🎶</span><div><b>Harmoniza AI:</b> em "Exportar", escolha "Exportar cifra para o Harmoniza" e abra o arquivo lá. Para trazer uma cifra de volta, use "Importar backup ou cifra" no menu "Opções". Ritornellos e casas saem escritos por extenso.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">🎙️</span><div><b>Ouvir:</b> toque em "Ouvir", escolha microfone ou o áudio de uma aba (YouTube, Spotify…) e veja os acordes na hora, até com o app minimizado. Ao parar, o app monta uma cifra rascunho. Nada é gravado.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">✨</span><div><b>Detectar acordes:</b> carregue um áudio no player (botão "Áudio") e toque em "Detectar acordes". O app sugere tom, andamento e acordes por compasso numa cifra rascunho. O áudio é analisado no seu aparelho e não é enviado a ninguém. Confira e corrija o resultado.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">☁️</span><div><b>Nuvem:</b> no menu "Opções" (três pontinhos) entre ou crie uma conta para guardar suas músicas e repertórios online e abri-los em qualquer aparelho. Sem conta, tudo continua salvo só neste navegador.</div></div>
@@ -1539,6 +1541,170 @@ function checkURLSharedSong(){
   }
 }
 
+/* ── Formato David Co. (davidco.chords v1): troca de cifras com o Harmoniza AI ──
+   O formato guarda só seções, compassos e acordes. Ao exportar, ritornellos e casas saem por extenso,
+   na ordem em que se toca, e lacunas viram o acorde que continua soando. */
+const DC_FORMAT='davidco.chords', DC_MAX_BARS=2000, DC_HARMONIZA_BARS=32;
+
+/* Texto do acorde na grafia que o Harmoniza lê; null quando ele não leria (lá, o acorde sumiria do compasso). */
+function dcChord(txt){
+  let c=String(txt==null?'':txt).trim().replace(/\s+/g,'').replace(/♯/g,'#').replace(/♭/g,'b').replace(/º/g,'°').replace(/Δ7?/g,'7M');
+  c=c.replace(/^[a-g]/,l=>l.toUpperCase());
+  const m=c.match(/^([A-G][#b]?)([^\/]*)((?:\/[^\/]+)*)$/);
+  if(!m) return null;
+  let q=m[2].replace(/^-/,'m').replace(/,/g,')('), bass='';
+  for(const p of m[3].split('/').slice(1)){
+    if(/^[A-G][#b]?$/.test(p)&&!bass) bass='/'+p;
+    else if(p==='4') q+='sus4';                                  // C7/4
+    else if(/^[#b]?\d{1,2}[+-]?$/.test(p)) q+='('+p+')';         // C7/9
+    else return null;
+  }
+  q=q.replace(/^(m?7?)4$/,'$1sus4').replace(/sus(?![24])/,'sus4');
+  if(!/^(?:maj|min|dim|aug|sus|add|omit|no|alt|[mMb#°ø+\-()\d])*$/.test(q)) return null;
+  return m[1]+q+bass;
+}
+function dcIsGap(txt){ return /^[-–—.%]*$/.test(String(txt==null?'':txt).trim()); }
+
+/* Lista de compassos na ordem em que são tocados: [{sec,m}], com ritornellos e casas por extenso. */
+function dcPlayOrder(sections){
+  const flat=[];
+  sections.forEach((sec,si)=>{
+    const ms=Array.isArray(sec.measures)?sec.measures:Array.from({length:sec.measures||0},defaultMeasure);
+    ms.forEach((m,i)=>flat.push({sec:si,m,first:i===0,last:i===ms.length-1}));
+  });
+  const closing=f=>f.last?sections[f.sec].closingBar:null;
+  const startsAt=i=>flat[i].m.bar==='rit-start'||(i>0&&closing(flat[i-1])==='rit-start');
+  const endsAfter=i=>closing(flat[i])==='rit-end'||(i+1<flat.length&&flat[i+1].m.bar==='rit-end');
+  const out=[]; let done=0, open=-1;
+  for(let i=0;i<flat.length;i++){
+    if(startsAt(i)) open=i;
+    if(!endsAfter(i)) continue;
+    let secStart=i; while(!flat[secStart].first) secStart--;
+    const from=open>=0?open:Math.max(secStart,done);              // sem ||: a volta é ao começo da seção
+    let to=i;                                                     // as casas seguintes fazem parte da mesma volta
+    while(to+1<flat.length&&Number(flat[to+1].m.casa)>1&&!startsAt(to+1)) to++;
+    let times=2;
+    for(let k=from;k<=to;k++) times=Math.max(times,Number(flat[k].m.casa)||0);
+    for(let k=done;k<from;k++) out.push(flat[k]);
+    for(let t=1;t<=times;t++) for(let k=from;k<=to;k++){
+      const casa=Number(flat[k].m.casa)||0;
+      if(casa&&casa!==t) continue;
+      out.push(flat[k]);
+      if(t<times&&endsAfter(k)) break;
+    }
+    done=to+1; open=-1; i=to;
+  }
+  for(let k=done;k<flat.length;k++) out.push(flat[k]);
+  return {played:out,expanded:out.length!==flat.length};
+}
+
+/* Música do Cifragem -> {data, expanded, unknown, bars}. unknown: acordes que o Harmoniza não entende. */
+function songToDavidco(s){
+  const {played,expanded}=dcPlayOrder(s.sections||[]), sections=[], unknown=new Set();
+  let prevSec=-1, held=null;
+  played.forEach(({sec,m})=>{
+    if(sec!==prevSec){ sections.push({name:String(s.sections[sec].name||'').trim()||'Seção',bars:[]}); prevSec=sec; }
+    let list=Array.from({length:m.slots||1},(_,k)=>{
+      const txt=m.chords&&m.chords[String(k)];
+      if(dcIsGap(txt)) return null;
+      const c=dcChord(txt); if(!c) unknown.add(String(txt).trim());
+      return c;
+    });
+    if(list.every(c=>!c)) list=[];
+    else if(list.some(c=>!c)){
+      let on=held||list.find(Boolean);                            // antes do primeiro acorde não há o que manter
+      list=list.map(c=>on=c||on);
+      if(list.every(c=>c===list[0])) list=[list[0]];
+      else if(list.length===4&&list[0]===list[1]&&list[2]===list[3]) list=[list[0],list[2]];
+    }
+    if(list.length) held=list[list.length-1];
+    sections[sections.length-1].bars.push(list);
+  });
+  const data={format:DC_FORMAT,version:1,title:s.title||''};
+  const key=parseSongKeyMode((s.key||'').trim());
+  if(key) data.key=transposeNote(key.root,s._offset||0,detectPreferFlat(s.key.trim()))+(key.minor?'m':'');
+  if(Number(s.bpm)>0) data.bpm=Number(s.bpm);
+  data.timeSignature='4/4';
+  data.source={app:'CifraGem',url:s.sourceUrl||''};
+  data.sections=sections;
+  return {data,expanded,unknown:[...unknown],bars:played.length};
+}
+
+/* Acordes de um compasso -> compasso do Cifragem. Quantidades sem lacuna própria (3, 5…) caem no tempo mais próximo. */
+function dcBarToMeasure(list){
+  const m=defaultMeasure(), n=list.length;
+  if(n<=1||n===2||n===4){ m.slots=n||1; list.forEach((c,i)=>{ if(c) m.chords[String(i)]=c; }); return m; }
+  m.slots=4;
+  for(let b=0,prev=-1;b<4;b++){ const i=Math.floor(b*n/4); if(i!==prev&&list[i]) m.chords[String(b)]=list[i]; prev=i; }
+  return m;
+}
+function dcEventsToMeasures(events,bpm){
+  const ev=events.map((e,i)=>{
+    const time=e&&typeof e==='object'&&e.time!=null&&e.time!==''?Number(e.time):NaN;
+    if(!Number.isFinite(time)||time<0||typeof e.chord!=='string') throw new Error(`O acorde ${i+1} da lista "events" está sem tempo ou sem nome.`);
+    return {beat:Math.round(time*bpm/60),chord:e.chord.trim()};
+  }).sort((a,b)=>a.beat-b.beat);
+  const nBars=Math.floor(ev[ev.length-1].beat/4)+1;
+  if(nBars>DC_MAX_BARS) throw new Error('A cifra é longa demais para importar.');
+  const out=[]; let k=0, on='';
+  for(let b=0;b<nBars;b++){
+    const beats=[0,1,2,3].map(t=>{ while(k<ev.length&&ev[k].beat<=b*4+t) on=ev[k++].chord; return on; });
+    const [a,c,d,e]=beats;
+    out.push(dcBarToMeasure(a===c&&d===e?(a===d?[a]:[a,d]):beats));
+  }
+  return out;
+}
+
+/* Arquivo davidco.chords -> música nova. Lança Error com mensagem para o usuário quando não dá para importar. */
+function davidcoToSong(o){
+  if(!o||typeof o!=='object'||o.format!==DC_FORMAT) throw new Error('Este arquivo não é uma cifra do Harmoniza nem um backup do Cifragem.');
+  if(Number(o.version)!==1) throw new Error('Esta cifra usa uma versão do formato que o Cifragem ainda não lê.');
+  if(o.timeSignature&&o.timeSignature!=='4/4') throw new Error('Por enquanto só dá para importar cifras em 4/4.');
+  const bpm=Number(o.bpm)>0&&Number.isFinite(Number(o.bpm))?Number(o.bpm):null;
+  let sections=[];
+  if(Array.isArray(o.sections)&&o.sections.length){
+    let total=0;
+    sections=o.sections.map((sc,i)=>{
+      const name=sc&&typeof sc.name==='string'&&sc.name.trim()||'Seção '+(i+1);
+      if(!sc||!Array.isArray(sc.bars)) throw new Error(`A seção "${name}" está sem a lista de compassos.`);
+      if((total+=sc.bars.length)>DC_MAX_BARS) throw new Error('A cifra é longa demais para importar.');
+      return {id:uid(),name,measures:sc.bars.map((bar,b)=>{
+        const list=Array.isArray(bar)?bar:[bar];
+        if(!list.every(c=>typeof c==='string')) throw new Error(`O compasso ${b+1} da seção "${name}" tem um acorde inválido.`);
+        return dcBarToMeasure(list.map(c=>c.trim()).filter(Boolean));
+      })};
+    }).filter(sc=>sc.measures.length);
+  } else if(Array.isArray(o.events)&&o.events.length){
+    if(!bpm) throw new Error('A cifra por tempo precisa do BPM para virar compassos.');
+    const ms=dcEventsToMeasures(o.events,bpm);
+    for(let i=0;i<ms.length;i+=8) sections.push({id:uid(),name:'Trecho '+(i/8+1),measures:ms.slice(i,i+8)});
+  }
+  if(!sections.length) throw new Error('A cifra não tem nenhum compasso.');
+  const key=typeof o.key==='string'?parseSongKeyMode(o.key.trim()):null;
+  const s={id:uid(),title:typeof o.title==='string'&&o.title.trim()||'Cifra importada',key:key?key.root+(key.minor?' menor':' maior'):'',sections};
+  if(bpm) s.bpm=bpm;
+  if(o.source&&typeof o.source.url==='string'&&/^https?:\/\//.test(o.source.url)) s.sourceUrl=o.source.url;
+  return s;
+}
+
+function exportDavidco(){
+  const s=song(); if(!s) return;
+  closeMenus();
+  const r=songToDavidco(s);
+  if(!r.data.sections.some(sc=>sc.bars.some(b=>b.length))){ toast('Escreva algum acorde antes de exportar.'); return; }
+  const url=URL.createObjectURL(new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url; a.download=((s.title||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'').toLowerCase()||'cifragem')+'-harmoniza.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  const notes=[];
+  if(r.unknown.length) notes.push('Fora do arquivo, o Harmoniza não lê: '+r.unknown.slice(0,3).join(', ')+(r.unknown.length>3?'…':'')+'.');
+  if(r.expanded) notes.push('Repetições escritas por extenso.');
+  if(r.bars>DC_HARMONIZA_BARS) notes.push(`São ${r.bars} compassos e o Harmoniza usa ${DC_HARMONIZA_BARS} por vez: escolha as seções lá.`);
+  toast(['Cifra exportada.',...notes].join(' '),notes.length?7000:0);
+}
+/* ── fim do formato David Co. ── */
+
 function exportBackup(){
   const data=JSON.stringify(songs,null,2);
   const blob=new Blob([data],{type:'application/json'});
@@ -1560,8 +1726,15 @@ function handleImportFile(e){
   const reader=new FileReader();
   reader.onload=()=>{
     try{
-      const data=JSON.parse(reader.result);
-      if(!Array.isArray(data)) throw new Error('formato inválido');
+      let data;
+      try{ data=JSON.parse(reader.result); }catch(e){ throw new Error('Não consegui ler este arquivo. Confira se é um .json completo.'); }
+      if(!Array.isArray(data)){
+        const s=davidcoToSong(data);
+        songs.unshift(s); save(); selectSong(s.id);
+        toast('Cifra "'+s.title+'" importada como música nova.');
+        e.target.value='';
+        return;
+      }
       let count=0;
       data.forEach(song=>{
         if(song&&typeof song==='object'&&Array.isArray(song.sections)){
@@ -1570,11 +1743,11 @@ function handleImportFile(e){
           songs.push(copy); count++;
         }
       });
-      if(count===0) throw new Error('nenhuma música válida');
+      if(count===0) throw new Error('Este backup não tem nenhuma música válida.');
       save(); renderSidebar();
       toast(count+' música'+(count===1?'':'s')+' importada'+(count===1?'':'s')+'.');
     }catch(err){
-      toast('Arquivo inválido. Verifique o backup.');
+      toast(err.message,5000);
     }
     e.target.value='';
   };
@@ -2232,7 +2405,7 @@ function collectSongChords(s){
   return list;
 }
 function x(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
+function toast(msg,ms){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),ms||2800); }
 
 /* ── Player de estudo: velocidade e tom independentes, loop A–B, gravação ── */
 /* O áudio fica guardado só neste aparelho (IndexedDB) e não é enviado à nuvem. */
@@ -2846,11 +3019,12 @@ async function detApply(mode){
       src._origSections.push(...back);
     }
     if(!src.key) src.key=r.key;
+    if(!src.bpm) src.bpm=r.bpm;
     save(); renderEditor(); closeDet(); toast('Acordes adicionados ao final da música.');
     setTimeout(()=>{ const sh=$pl('sheet'); if(sh) sh.scrollTop=sh.scrollHeight; },80);
   } else {
     const rec=(src&&!DET.live)?await plGet(src.id):null;
-    const s={id:uid(),title:src?((src.title||'Música')+' (acordes '+(DET.live?'ouvidos':'detectados')+')'):'Música ouvida (acordes)',key:r.key,sections};
+    const s={id:uid(),title:src?((src.title||'Música')+' (acordes '+(DET.live?'ouvidos':'detectados')+')'):'Música ouvida (acordes)',key:r.key,bpm:r.bpm,sections};
     songs.unshift(s); save(); closeDet(); renderSidebar(); selectSong(s.id);
     if(rec){ try{ await plPut(s.id,rec); plUnload(); AUD.songId=null; plSync(); }catch(e){} }
     toast(DET.live?'Música criada. Confira os acordes ouvindo a música de novo.':'Música criada. Confira os acordes junto com o áudio.');

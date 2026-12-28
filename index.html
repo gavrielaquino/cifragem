@@ -273,6 +273,19 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
 .auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
 .auth-link{background:none;border:none;padding:2px 0;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;color:var(--accent-t);text-decoration:underline}
 
+/* ── Repertório da banda ── */
+.sb-group{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);padding:14px 12px 4px}
+.sb-share{margin:12px;padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.sb-share .tb-btn{justify-content:center;padding:9px 12px;white-space:normal}
+.sb-share .auth-link{align-self:center}
+.sb-note{font-size:11.5px;line-height:1.5;color:var(--text-2)}
+.band-bar{display:none;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:8px 20px;background:var(--accent-bg);border-bottom:1px solid var(--border);font-size:12px;line-height:1.45;color:var(--text-2);flex-shrink:0}
+.band-bar span{flex:1;min-width:200px}
+.band-bar b{color:var(--text);font-weight:600}
+.band-mode .band-bar{display:flex}
+.band-mode .ls-btn+.audio-btn{margin-left:auto}
+.band-mode #viewToggleBtn,.band-mode #lsBtn,.band-mode #plDetBtn{display:none}
+
 /* ── Staff ── */
 .staff-row{display:flex;align-items:stretch;width:max-content;max-width:none;margin-bottom:6px;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-2)}
 .bl-wrap{display:flex;align-items:stretch;justify-content:center;flex:0 0 var(--bw);width:var(--bw);box-sizing:border-box;border-top:1.5px solid var(--staff);border-bottom:1.5px solid var(--staff);position:relative;background:var(--surface);cursor:pointer}
@@ -437,7 +450,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
     --bg:#fff;--surface:#fff;--surface-2:#fff;--border:#000;--border-2:#000;
     --text:#000;--text-2:#000;--text-3:#333;--staff:#000;--accent-glow:transparent;--yellow:#fff;--on-accent:#000;
   }
-  .player,.audio-btn,.ls-btn,.ls-badge,.topbar,.sidebar,.sidebar-backdrop,.transpose-bar,.toast,.welcome,.no-song,.modal-backdrop{display:none!important}
+  .band-bar,.player,.audio-btn,.ls-btn,.ls-badge,.topbar,.sidebar,.sidebar-backdrop,.transpose-bar,.toast,.welcome,.no-song,.modal-backdrop{display:none!important}
   .app{display:block;height:auto}
   .main{overflow:visible;background:#fff}
   #songEditor{display:block!important}
@@ -567,6 +580,11 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
       </button>
     </div>
 
+    <div class="band-bar" id="bandBar">
+      <span id="bandBarTxt"></span>
+      <button class="tr-reset" type="button" onclick="bandCopySong()" title="Criar uma cópia sua, que você pode editar">Copiar para minhas músicas</button>
+    </div>
+
     <div class="sheet" id="sheet"></div>
 
     <div class="player" id="player" style="display:none" role="region" aria-label="Player de estudo">
@@ -683,6 +701,7 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
     <div class="modal-tip"><span class="modal-tip-icon">🏷️</span><div><b>Casa de repetição:</b> clique no cantinho superior esquerdo de qualquer compasso para marcar "1ª casa", "2ª casa" etc.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">🎹</span><div><b>Transpor:</b> use os botões +/− ou escolha direto o tom de destino na barra de transposição.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">📋</span><div><b>Repertórios:</b> na aba "Repertórios" da sidebar, crie uma lista para o culto e adicione músicas pelo botão "+" que aparece ao passar o mouse sobre cada item da biblioteca.</div></div>
+    <div class="modal-tip"><span class="modal-tip-icon">👥</span><div><b>Repertório da banda:</b> abra um repertório seu e toque em "Compartilhar com a banda" para criar um link. Quem abrir o link vê as cifras atualizadas, sem precisar de conta, e escolhe o próprio tom sem mudar o dos outros. Só você edita.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">⠿</span><div><b>Reordenar seções:</b> arraste o ícone de seis pontinhos ao lado do nome de cada seção para mudar a ordem (ex: trocar Refrão e Ponte de lugar).</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">🔗</span><div><b>Compartilhar:</b> use o botão "Exportar" (amarelo, no topo) e escolha "Copiar link" ou "Salvar arquivo da música" — quem abrir importa a música automaticamente, sem afetar as suas.</div></div>
     <div class="modal-tip"><span class="modal-tip-icon">💾</span><div><b>Backup:</b> abra o menu "Opções" (os três pontinhos, no topo) para exportar todas as músicas em um arquivo ou importar um backup salvo antes.</div></div>
@@ -738,11 +757,16 @@ let cur=null, openPopup=null, viewMode=false;
 const SETLIST_STORE='cifragem_setlists_v1';
 let setlists=(()=>{ try{ return JSON.parse(localStorage.getItem(SETLIST_STORE))||[]; }catch{ return []; } })();
 function saveSetlists(){ localStorage.setItem(SETLIST_STORE,JSON.stringify(setlists)); scheduleSync(); }
+const BAND_STORE='cifragem_band_v1';
+let bands=(()=>{ try{ return JSON.parse(localStorage.getItem(BAND_STORE))||[]; }catch{ return []; } })();
+let bandView=null, bandForcedView=false, bandBusy=false, shares={}, shareBusy=false;
+function isBandId(id){ return typeof id==='string'&&id.startsWith('band:'); }
+function isBand(){ return isBandId(cur); }
 let sidebarTab='lib', activeSetlistId=null, searchQuery='';
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
-function save(){ localStorage.setItem(STORE,JSON.stringify(songs)); scheduleSync(); }
-function song(){ return songs.find(s=>s.id===cur); }
+function save(){ if(isBand()) bandRemember(); localStorage.setItem(STORE,JSON.stringify(songs)); scheduleSync(); }
+function song(){ return isBand()?bandView:songs.find(s=>s.id===cur); }
 function defaultMeasure(){ return {slots:1,bar:'single',chords:{},casa:null}; }
 
 /* ── Music theory ── */
@@ -1582,7 +1606,7 @@ function handleImportFile(e){
 }
 
 function saveMeta(){
-  const s=song(); if(!s) return;
+  const s=song(); if(!s||isBand()) return;
   s.title=document.getElementById('fTitle').value;
   s.key=document.getElementById('fKey').value;
   save(); renderSidebar();
@@ -1594,6 +1618,7 @@ function syncChordInputsReadOnly(){
 }
 
 function toggleView(){
+  if(isBand()&&viewMode) return;                         // cifra da banda é só leitura
   viewMode=!viewMode;
   const editor=document.getElementById('songEditor');
   const btn=document.getElementById('viewToggleBtn');
@@ -1640,7 +1665,7 @@ function deleteSetlist(id){
   if(activeSetlistId===id) activeSetlistId=null;
   renderSidebar();
 }
-function openSetlist(id){ activeSetlistId=id; renderSidebar(); }
+function openSetlist(id){ activeSetlistId=id; renderSidebar(); loadShares(); }
 function backToSetlists(){ activeSetlistId=null; renderSidebar(); }
 function removeSongFromSetlist(setlistId,songId){
   const sl=setlists.find(x=>x.id===setlistId); if(!sl) return;
@@ -1712,6 +1737,7 @@ function renderSidebar(){
 }
 
 function renderSetlistsPane(el){
+  if(isBandId(activeSetlistId)){ renderBandPane(el); return; }
   if(activeSetlistId){
     const sl=setlists.find(x=>x.id===activeSetlistId);
     if(!sl){ activeSetlistId=null; renderSidebar(); return; }
@@ -1728,12 +1754,13 @@ function renderSetlistsPane(el){
           </div>
           <button class="song-add-btn" onclick="event.stopPropagation();removeSongFromSetlist('${sl.id}','${s.id}')" title="Remover do repertório">×</button>
         </div>`).join(''):'<div class="sb-empty">Nenhuma música neste repertório ainda.<br>Vá até a Biblioteca e use o "+" em cada música.</div>'}
+      ${shareBoxHTML(sl)}
       <button class="sb-del-setlist" onclick="deleteSetlist('${sl.id}')">Excluir repertório</button>
     `;
     return;
   }
   if(!setlists.length){
-    el.innerHTML='<div class="sb-empty">Nenhum repertório ainda.<br>Clique em + para criar um.</div>';
+    el.innerHTML='<div class="sb-empty">Nenhum repertório '+(bands.length?'seu ':'')+'ainda.<br>Clique em + para criar um.</div>'+bandListHTML();
     return;
   }
   el.innerHTML=setlists.map(sl=>`
@@ -1741,15 +1768,16 @@ function renderSetlistsPane(el){
       <div class="song-dot"></div>
       <div class="song-info">
         <div class="song-name">${x(sl.name)}</div>
-        <div class="song-key">${sl.songIds.length} música${sl.songIds.length===1?'':'s'}</div>
+        <div class="song-key">${sl.songIds.length} música${sl.songIds.length===1?'':'s'}${shares[sl.id]?' · com a banda':''}</div>
       </div>
-    </div>`).join('');
+    </div>`).join('')+bandListHTML();
 }
 
 /* ── Editor ── */
 function renderEditor(){
   const s=song();
-  const hasSongs=songs.length>0;
+  const hasSongs=songs.length>0||isBand();
+  bandApplyMode();
   document.getElementById('welcomeScreen').style.display=(!hasSongs)?'flex':'none';
   document.getElementById('noSong').style.display=(hasSongs&&!s)?'flex':'none';
   document.getElementById('songEditor').style.display=s?'flex':'none';
@@ -1829,7 +1857,7 @@ function buildSection(sec){
   gripBtn.addEventListener('pointerdown',(e)=>startSectionDrag(e,sec.id));
   const nameIn=document.createElement('input');
   nameIn.className='sec-name-input'; nameIn.value=sec.name||'';
-  nameIn.placeholder='Seção';
+  nameIn.placeholder='Seção'; nameIn.readOnly=isBand();
   nameIn.oninput=()=>{ sec.name=nameIn.value; save(); };
   const line=document.createElement('div'); line.className='sec-line';
   const dupBtn=document.createElement('button');
@@ -1912,7 +1940,7 @@ function buildStaff(container,sec){
         const cb=document.createElement('div');
         const nc=gi+1<total?measures[gi+1].casa:null;
         cb.className='casa-wrap'+((!nc||nc!==m.casa)?' closed':'');
-        cb.innerHTML=`<span class="casa-lbl">${m.casa}.</span>`;
+        cb.innerHTML=`<span class="casa-lbl">${x(m.casa)}.</span>`;
         mCell.appendChild(cb);
       }
       const slotsEl=document.createElement('div'); slotsEl.className='slots';
@@ -2816,7 +2844,7 @@ function detShow(){
   const cf=$pl('detConf'); cf.className='auth-msg '+lvl[1];
   cf.textContent=(lvl[0]==='baixa'?'Confiança baixa: o resultado provavelmente tem muitos erros (música com muito ruído, voz alta ou sem pulsação clara). ':'Confiança '+lvl[0]+'. ')+'É um rascunho: confira os acordes ouvindo o áudio e corrija o que precisar.';
   detRefresh();
-  $pl('detApplyNew').disabled=!r.bars.length; $pl('detApplyAdd').disabled=!r.bars.length||!song();
+  $pl('detApplyNew').disabled=!r.bars.length; $pl('detApplyAdd').disabled=!r.bars.length||!song()||isBand();
   $pl('detApplyNew').textContent=DET.live?'Criar música nova com os acordes ouvidos':'Criar música nova com este áudio';
   if(!r.bars.length){ cf.textContent='Não encontrei acordes claros nesse áudio.'; cf.className='auth-msg err'; }
 }
@@ -2836,7 +2864,7 @@ function closeDet(){
 async function detApply(mode){
   const r=DET.res; if(!r||!r.bars.length) return;
   const simple=$pl('detSimple').checked, sections=cdToSections(r,8,simple), src=song();
-  if(mode==='append'&&!src) return;
+  if(mode==='append'&&(!src||isBand())) return;
   if(mode==='append'){
     src.sections.push(...sections);
     // cifra transposta: guarda os acordes novos também no tom original, senão somem na próxima transposição
@@ -3011,7 +3039,8 @@ function lsStop(analyze){
 
 /* ── Nuvem (Supabase): login + sincronização ── */
 /* Só a chave PÚBLICA (publishable) fica aqui. A segurança vem do RLS no banco:
-   cada usuário só lê/grava as próprias linhas. Nunca coloque a service_role neste arquivo. */
+   cada usuário só lê/grava as próprias linhas. A banda lê um repertório compartilhado
+   apenas pela função shared_setlist(), que exige o código do link. Nunca coloque a service_role neste arquivo. */
 const SB_URL='https://bklmmomxsgzvvbesljta.supabase.co';
 const SB_KEY='sb_publishable_5Xb1JI0BQaSdfiypy_z0HA_dn_fQJnD';
 const SYNC_STORE='cifragem_sync_v1';
@@ -3122,8 +3151,8 @@ async function pushDirty(){
   }
 }
 function refreshAfterRemote(){
-  if(activeSetlistId&&!setlists.find(l=>l.id===activeSetlistId)) activeSetlistId=null;
-  const curGone=cur&&!songs.find(s=>s.id===cur);
+  if(activeSetlistId&&!isBandId(activeSetlistId)&&!setlists.find(l=>l.id===activeSetlistId)) activeSetlistId=null;
+  const curGone=cur&&!song();
   const curChanged=cur&&remoteTouched.has('songs:'+cur);
   remoteTouched.clear();
   renderSidebar();
@@ -3202,7 +3231,7 @@ function closeAuth(){ document.getElementById('authModal').classList.remove('ope
 function setAuthMsg(txt,cls){ const m=document.getElementById('authMsg'); m.textContent=txt||''; m.className='auth-msg'+(cls?' '+cls:''); }
 function setAuthMode(mode){
   authMode=mode; setAuthMsg('');
-  const T={login:['Entrar','Salve suas cifras na nuvem e abra em qualquer aparelho. Suas músicas ficam privadas: só você acessa.','Entrar'],
+  const T={login:['Entrar','Salve suas cifras na nuvem e abra em qualquer aparelho. Suas músicas ficam privadas até você compartilhar um repertório.','Entrar'],
     signup:['Criar conta','Use seu e-mail e uma senha de pelo menos 8 caracteres. As músicas deste navegador serão enviadas para a conta.','Criar conta'],
     forgot:['Redefinir senha','Informe seu e-mail e enviaremos um link para criar uma nova senha.','Enviar link'],
     recovery:['Nova senha','Escolha uma nova senha (mínimo de 8 caracteres).','Salvar senha']}[mode];
@@ -3272,7 +3301,7 @@ function onSignedIn(){
     syncState=freshSyncState(sbUser.id);
     refreshAfterRemote();
   } else if(!syncState.uid){ syncState.uid=sbUser.id; }
-  saveSyncState();
+  saveSyncState(); loadShares();
   if(document.getElementById('authModal').classList.contains('open')&&authMode!=='recovery'){ closeAuth(); toast('Conta conectada. Sincronizando…'); }
   syncNow();
 }
@@ -3285,6 +3314,7 @@ async function cloudSignOut(){
   if(pending){ alert('Há alterações que ainda não foram enviadas à nuvem. Você sairá da conta, mas as músicas continuarão neste aparelho.'); }
   else wipe=!confirm('Sair da conta.\n\nOK = manter as músicas neste aparelho\nCancelar = remover as músicas deste aparelho (continuam salvas na nuvem)');
   await sb.auth.signOut({scope:'local'});
+  shares={}; renderSidebar();
   if(wipe){
     songs=[]; setlists=[]; cur=null; activeSetlistId=null; persistAll();
     syncState=freshSyncState(null); saveSyncState();
@@ -3314,6 +3344,218 @@ function initCloud(){
   setInterval(()=>{ if(document.visibilityState==='visible'&&sbUser&&!syncBusy&&Date.now()-(syncState.lastSync||0)>120000) syncNow(); },60000);
 }
 
+/* ── Repertório da banda ──
+   Dono: cria um link por repertório (tabela setlist_shares). Músico: abre ?banda=CÓDIGO e lê as cifras
+   sem conta. O tom de cada um fica só no aparelho dele, em semitons a partir do tom da banda. */
+function saveBands(){ try{ localStorage.setItem(BAND_STORE,JSON.stringify(bands)); }catch(e){} }
+function bandById(id){ return bands.find(b=>'band:'+b.id===id); }
+/* O conteúdo vem de outra pessoa: remonta a música só com os campos conhecidos, nos tipos esperados. */
+function cleanBandSong(raw){
+  if(!raw||typeof raw!=='object'||!/^[\w-]{1,64}$/.test(raw.id)||!Array.isArray(raw.sections)) return null;
+  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const bar=(v,d)=>BAR_TYPES.some(b=>b.id===v)?v:d;
+  const offset=Number.isInteger(raw.offset)?raw.offset:0, key=str(raw.key,40);
+  return {id:raw.id,title:str(raw.title,200),key:transposeNote(key,offset,detectPreferFlat(key)),
+    sections:raw.sections.filter(sc=>sc&&typeof sc==='object').map((sc,i)=>({
+      id:'b'+i,name:str(sc.name,80),closingBar:bar(sc.closingBar,'double'),
+      measures:(Array.isArray(sc.measures)?sc.measures:[]).filter(m=>m&&typeof m==='object').map(m=>{
+        const slots=[1,2,4].includes(m.slots)?m.slots:1, chords={};
+        for(let k=0;k<slots;k++){ const c=str(m.chords&&m.chords[k],24); if(c) chords[k]=c; }
+        return {slots,bar:bar(m.bar,'single'),chords,casa:Number.isInteger(m.casa)?m.casa:null};
+      })
+    }))};
+}
+function bandOfCur(){ const p=(cur||'').split(':'); return {b:bands.find(b=>b.id===p[1]),songId:p[2]}; }
+function bandBuildView(){
+  const {b,songId}=bandOfCur(), src=b&&b.songs.find(s=>s.id===songId);
+  if(!src){ bandView=null; return; }
+  bandView=JSON.parse(JSON.stringify(src)); bandView.id=cur;
+  const d=b.keys[songId]||0;
+  if(d){ ensureOriginal(bandView); applyTranspose(bandView,d); }
+}
+/* Chamado por save(): guarda só o tom deste músico; a cifra da banda nunca é gravada. */
+function bandRemember(){
+  const {b,songId}=bandOfCur(); if(!b||!bandView) return;
+  const d=bandView._offset||0;
+  if((b.keys[songId]||0)===d) return;
+  if(d) b.keys[songId]=d; else delete b.keys[songId];
+  saveBands();
+  if(isBandId(activeSetlistId)) renderSidebar();
+}
+function bandApplyMode(){
+  const on=isBand();
+  document.body.classList.toggle('band-mode',on);
+  if(on&&!viewMode){ toggleView(); bandForcedView=true; }
+  else if(!on&&bandForcedView){ bandForcedView=false; if(viewMode) toggleView(); }
+  document.getElementById('fTitle').readOnly=on; document.getElementById('fKey').readOnly=on;
+  if(!on) return;
+  const {b}=bandOfCur(), el=document.getElementById('bandBarTxt');
+  el.innerHTML='<b></b> · só leitura. O tom que você escolher vale só para você.';
+  el.firstChild.textContent=b?b.name:'';
+}
+function openBandSong(bandId,songId){
+  cur='band:'+bandId+':'+songId; bandBuildView();
+  renderSidebar(); renderEditor(); if(window.innerWidth<=640) closeSidebar();
+}
+function bandCopySong(){
+  if(!isBand()||!bandView) return;
+  const copy=JSON.parse(JSON.stringify(bandView)); copy.id=uid();
+  songs.unshift(copy); switchSidebarTab('lib'); selectSong(copy.id); save();
+  toast('Cópia criada. Esta você pode editar.');
+}
+function bandListHTML(){
+  if(!bands.length) return '';
+  return '<div class="sb-group">Da banda</div>'+bands.map(b=>`
+    <div class="song-item" onclick="openSetlist('band:${b.id}')">
+      <div class="song-dot"></div>
+      <div class="song-info">
+        <div class="song-name">${x(b.name)}</div>
+        <div class="song-key">${b.songs.length} música${b.songs.length===1?'':'s'}</div>
+      </div>
+    </div>`).join('');
+}
+function renderBandPane(el){
+  const b=bandById(activeSetlistId);
+  if(!b){ activeSetlistId=null; renderSidebar(); return; }
+  el.innerHTML=`
+    <button class="sb-back" onclick="backToSetlists()">← Repertórios</button>
+    <div class="sb-setlist-title">${x(b.name)}</div>
+    ${b.songs.map(s=>{
+      const d=b.keys[s.id]||0, mine=d&&s.key?transposeNote(s.key,d,detectPreferFlat(s.key)):'';
+      const lbl=mine?'Banda '+s.key+' · você '+mine:(s.key||'—');
+      return `
+      <div class="song-item ${'band:'+b.id+':'+s.id===cur?'active':''}" onclick="openBandSong('${b.id}','${s.id}')">
+        <div class="song-dot"></div>
+        <div class="song-info">
+          <div class="song-name">${x(s.title||'Sem título')}</div>
+          <div class="song-key">${x(lbl)}</div>
+        </div>
+      </div>`; }).join('')||'<div class="sb-empty">Este repertório ainda não tem músicas.</div>'}
+    <button class="sb-del-setlist" onclick="leaveBand('${b.id}')">Tirar da minha lista</button>`;
+}
+function dropBand(b){
+  const open=isBand()&&bandOfCur().b===b, pane=activeSetlistId==='band:'+b.id;
+  bands=bands.filter(o=>o!==b); saveBands();
+  if(new URLSearchParams(location.search).get('banda')===b.token) history.replaceState({},'',location.pathname);
+  if(pane) activeSetlistId=null;
+  if(open){ cur=null; bandView=null; if(songs.length) cur=songs[0].id; }
+  renderSidebar(); if(open) renderEditor();
+}
+function leaveBand(id){
+  const b=bandById('band:'+id); if(!b) return;
+  if(!confirm('Tirar "'+b.name+'" da sua lista? Para voltar, abra o link de novo.')) return;
+  dropBand(b);
+}
+/* Busca a versão atual. Devolve 'ok', 'gone' (link desativado) ou 'offline' (fica com a cópia guardada). */
+async function fetchBand(b){
+  if(!sb) return 'offline';
+  let res; try{ res=await sb.rpc('shared_setlist',{p_token:b.token}); }catch(e){ res={error:e}; }
+  if(res.error){ console.warn('banda:',res.error); return 'offline'; }
+  if(!res.data) return 'gone';
+  const list=(Array.isArray(res.data.songs)?res.data.songs:[]).map(cleanBandSong).filter(Boolean);
+  const name=String(res.data.name||'Repertório').slice(0,120), before=JSON.stringify([b.name,b.songs]);
+  b.name=name; b.songs=list; b.at=Date.now();
+  b.changed=before!==JSON.stringify([name,list]);
+  return 'ok';
+}
+async function refreshBands(){
+  if(bandBusy||!bands.length) return;
+  bandBusy=true;
+  try{
+    for(const b of bands.slice()){
+      const st=await fetchBand(b);
+      if(!bands.includes(b)) continue;                   // saiu da lista enquanto buscava
+      if(st==='gone'){ dropBand(b); toast('"'+b.name+'" não está mais compartilhado.'); continue; }
+      if(st!=='ok'||!b.changed) continue;
+      delete b.changed; saveBands();
+      if(isBand()&&bandOfCur().b===b){
+        const old=JSON.stringify(bandView); bandBuildView();
+        if(!bandView){ cur=null; renderEditor(); toast('Esta música saiu do repertório da banda.'); }
+        else if(JSON.stringify(bandView)!==old) renderEditor();
+      }
+      renderSidebar();
+    }
+  } finally { bandBusy=false; }
+}
+async function openBandLink(token){
+  let b=bands.find(o=>o.token===token);
+  if(!b) toast('Abrindo o repertório da banda…');
+  const isNew=!b; if(isNew) b={id:uid(),token,name:'',songs:[],keys:{}};
+  const st=await fetchBand(b); delete b.changed;
+  if(st==='gone'){
+    if(isNew){ history.replaceState({},'',location.pathname); toast('Este link de repertório não está mais ativo.'); }
+    else { dropBand(b); toast('"'+b.name+'" não está mais compartilhado.'); }
+    return;
+  }
+  if(st==='offline'&&isNew){ toast('Não foi possível abrir o repertório da banda. Verifique a conexão e recarregue.'); return; }
+  if(isNew) bands.push(b);
+  saveBands();
+  switchSidebarTab('setlists'); openSetlist('band:'+b.id);
+  if(b.songs.length) openBandSong(b.id,b.songs[0].id);
+  if(window.innerWidth<=640&&!document.querySelector('.sidebar').classList.contains('open')) toggleSidebar();
+}
+function initBand(){
+  const token=new URLSearchParams(location.search).get('banda');
+  if(token){ if(/^[0-9a-f]{32}$/.test(token)) openBandLink(token); else { history.replaceState({},'',location.pathname); toast('Link de repertório inválido.'); } }
+  else refreshBands();
+  let last=Date.now();
+  const tick=ms=>{ if(document.visibilityState==='visible'&&Date.now()-last>=ms){ last=Date.now(); refreshBands(); } };
+  document.addEventListener('visibilitychange',()=>tick(15000));
+  window.addEventListener('online',()=>tick(0));
+  setInterval(()=>tick(60000),15000);
+}
+/* ── Lado do dono ── */
+async function loadShares(){
+  if(!sb||!sbUser) return;
+  const who=sbUser.id, {data,error}=await sb.from('setlist_shares').select('setlist_id,token');
+  if(error||!sbUser||sbUser.id!==who){ if(error) console.warn('compartilhar:',error); return; }
+  const next=Object.fromEntries(data.map(r=>[r.setlist_id,r.token]));
+  if(JSON.stringify(next)===JSON.stringify(shares)) return;
+  shares=next; if(sidebarTab==='setlists') renderSidebar();
+}
+function shareBoxHTML(sl){
+  if(shares[sl.id]) return `<div class="sb-share">
+    <div class="sb-note">Compartilhado. Quem tem o link vê suas alterações e escolhe o próprio tom, sem conta. Só você edita.</div>
+    <button class="tb-btn prim" type="button" onclick="sendShareLink('${sl.id}')">Enviar link</button>
+    <button class="auth-link" type="button" onclick="stopSharing('${sl.id}')">Parar de compartilhar</button></div>`;
+  return `<div class="sb-share">
+    <button class="tb-btn prim" type="button" onclick="startSharing('${sl.id}')"${shareBusy?' disabled':''}>${shareBusy?'Criando link…':'Compartilhar com a banda'}</button>
+    <div class="sb-note">Cria um link para abrir estas cifras sem conta. Cada músico escolhe o próprio tom.</div></div>`;
+}
+async function startSharing(id){
+  if(shareBusy) return;
+  const sl=setlists.find(l=>l.id===id); if(!sl) return;
+  if(!sl.songIds.length){ toast('Adicione músicas ao repertório antes de compartilhar.'); return; }
+  if(!sb){ toast('Nuvem indisponível: verifique a conexão e recarregue.'); return; }
+  if(!sbUser){ openAuth('login'); setAuthMsg('Entre na sua conta para compartilhar. A banda não precisa de conta.'); return; }
+  shareBusy=true; renderSidebar();
+  try{
+    // o repertório e as músicas precisam estar na nuvem antes do link
+    for(let i=0;i<50&&syncBusy;i++) await new Promise(r=>setTimeout(r,200));
+    await syncNow();
+    if(syncStatus!=='ok') throw new Error('sync '+syncStatus);
+    const {data,error}=await sb.from('setlist_shares').insert({setlist_id:id}).select('token').single();
+    if(error&&error.code==='23505') await loadShares();  // já compartilhado em outro aparelho
+    else if(error) throw error;
+    else shares[id]=data.token;
+    toast('Link criado. Agora envie para a banda.');
+  }catch(err){ console.warn('compartilhar:',err); toast('Não foi possível criar o link agora. Tente de novo.'); }
+  finally{ shareBusy=false; renderSidebar(); }
+}
+function sendShareLink(id){
+  const sl=setlists.find(l=>l.id===id); if(!sl||!shares[id]) return;
+  const url=location.origin+location.pathname+'?banda='+shares[id];
+  if(navigator.share) navigator.share({title:sl.name,text:'Repertório: '+sl.name,url}).catch(()=>{});
+  else if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=>toast('Link copiado!')).catch(()=>prompt('Copie o link:',url));
+  else prompt('Copie o link:',url);
+}
+async function stopSharing(id){
+  if(!confirm('Parar de compartilhar? O link deixa de funcionar para todos.')) return;
+  const {error}=await sb.from('setlist_shares').delete().eq('setlist_id',id);
+  if(error){ console.warn('compartilhar:',error); toast('Não foi possível desativar o link. Ele continua ativo; tente de novo.'); return; }
+  delete shares[id]; renderSidebar(); toast('Link desativado.');
+}
+
 /* ── Init ── */
 applyThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
 const sharedSongId=checkURLSharedSong();
@@ -3326,6 +3568,7 @@ else{
   document.getElementById('noSong').style.display='none';
   document.getElementById('songEditor').style.display='none';
 }
+initBand();
 </script>
 </body>
 </html>

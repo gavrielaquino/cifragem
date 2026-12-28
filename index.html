@@ -418,6 +418,9 @@ html[data-theme="light"] .tr-key-select{color-scheme:light}
   .topbar{gap:6px;padding:0 10px}
   .bl-popup.tb-popup{min-width:220px;max-width:calc(100vw - 20px)}
   .player{padding:8px 12px 10px}
+  .pl-top{flex-wrap:wrap}
+  .pl-name{flex:1 0 100%}
+  .pl-top .pl-pill{padding:5px 10px}
   .pl-sp{display:none}
   .pl-volg{display:none}
   .pl-grp{flex:1 1 auto}
@@ -2460,6 +2463,7 @@ function plSync(){
   if(!id){ plShow(false); return; }
   const prefs=plPrefs()[id]||{};
   AUD.speed=prefs.speed||1; AUD.pitch=prefs.pitch||0; AUD.follow=!!prefs.follow;
+  plUpdateUI();                                          // mostra logo a velocidade e o tom guardados
   const token=++AUD.token;
   plGet(id).then(rec=>{
     if(token!==AUD.token) return;
@@ -2470,8 +2474,8 @@ function plSync(){
 function plUnload(){
   AUD.token++;
   if(AUD.shifter){ try{ AUD.shifter.disconnect(); }catch(e){} AUD.shifter=null; }
-  AUD.buffer=null; AUD.peaks=null; AUD.playing=false; AUD.pos=0; AUD.loopA=AUD.loopB=null; AUD.loop=false; AUD.name='';
-  cancelAnimationFrame(AUD.raf);
+  AUD.buffer=null; AUD.peaks=null; AUD.playing=false; AUD.pos=0; AUD.loopA=AUD.loopB=null; AUD.loop=false; AUD.name=''; AUD.loading=false;
+  cancelAnimationFrame(AUD.raf); AUD.raf=0;              // sem zerar, o relógio e a onda não voltam a ser desenhados
   if(AUD.rec) plStopRec(true);
 }
 function plRenderEmpty(){ plUpdateUI(); plDraw(); }
@@ -2480,15 +2484,17 @@ async function plDecode(blob,name,token){
   try{
     const ctx=plEnsureCtx();
     const ab=await blob.arrayBuffer();
-    const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));
-    if(token!==AUD.token) return;
-    AUD.buffer=buf; AUD.name=name; AUD.pos=0;
-    plPeaks(); plBuild();
+    const buf=await new Promise((res,rej)=>{ const p=ctx.decodeAudioData(ab,res,rej); if(p&&p.catch) p.catch(rej); });
+    if(token!==AUD.token) return false;
+    AUD.buffer=buf; AUD.name=name; AUD.pos=0; AUD.loopA=AUD.loopB=null; AUD.loop=false;
+    plFollowChart(); plPeaks(); plBuild();
     if(buf.duration>15*60) toast('Áudio longo (mais de 15 min): pode ficar pesado em celulares.');
+    return true;
   }catch(e){
     console.warn('áudio:',e);
     if(token===AUD.token) toast('Não consegui abrir este áudio. Tente MP3, WAV, M4A ou OGG.');
-  }finally{ AUD.loading=false; plUpdateUI(); plDraw(); }
+    return false;
+  }finally{ if(token===AUD.token){ AUD.loading=false; plUpdateUI(); plDraw(); } }
 }
 async function plLoadFile(file){
   if(!file||!cur) return;
@@ -2497,11 +2503,9 @@ async function plLoadFile(file){
   if(!okType){ toast('Escolha um arquivo de áudio (MP3, WAV, M4A, OGG).'); return; }
   if(file.size>PL_MAX_BYTES){ toast('Arquivo grande demais (limite de 80 MB).'); return; }
   const id=cur, token=++AUD.token;
-  if(AUD.shifter){ try{ AUD.shifter.disconnect(); }catch(e){} AUD.shifter=null; }
-  AUD.playing=false; AUD.loopA=AUD.loopB=null; AUD.loop=false;
-  plShow(true);
-  await plDecode(file,file.name,token);
-  if(AUD.buffer&&token===AUD.token&&id===cur){
+  plPause(); plShow(true);
+  const ok=await plDecode(file,file.name,token);         // se falhar, o áudio anterior continua valendo
+  if(ok&&token===AUD.token&&id===cur){
     try{ await plPut(id,{blob:file,name:file.name,type:file.type}); }
     catch(e){ toast('O áudio toca agora, mas não foi possível guardá-lo neste aparelho.'); }
   }
@@ -2558,7 +2562,7 @@ function plSetPitch(v){
 }
 function plSetVol(v){ AUD.vol=Math.max(0,Math.min(1,v)); if(AUD.gain) AUD.gain.gain.value=AUD.vol; }
 function plFollowToggle(){ AUD.follow=!AUD.follow; if(AUD.follow) plFollowChart(); plSavePrefs(); plUpdateUI(); }
-function plFollowChart(){ if(!AUD.follow||!AUD.buffer) return; const s=song(); if(s){ const o=(s._offset||0); AUD.pitch=Math.max(-12,Math.min(12,o)); if(AUD.shifter) AUD.shifter.pitchSemitones=AUD.pitch; plUpdateUI(); } }
+function plFollowChart(){ if(!AUD.follow||!AUD.buffer||AUD.songId!==cur) return; const s=song(); if(s){ const o=(s._offset||0); AUD.pitch=Math.max(-12,Math.min(12,o)); if(AUD.shifter) AUD.shifter.pitchSemitones=AUD.pitch; plUpdateUI(); } }
 function plMarkA(){ if(!AUD.buffer) return; AUD.loopA=AUD.pos; if(AUD.loopB!=null&&AUD.loopB<=AUD.loopA+0.2) AUD.loopB=null; AUD.loop=AUD.loopB!=null; plUpdateUI(); plDraw(); }
 function plMarkB(){
   if(!AUD.buffer) return;
@@ -3008,6 +3012,12 @@ async function detApply(mode){
   if(mode==='append'&&!src) return;
   if(mode==='append'){
     src.sections.push(...sections);
+    // cifra transposta: guarda os acordes novos também no tom original, senão somem na próxima transposição
+    if(src._origSections){
+      const flat=detectPreferFlat(src.key), back=JSON.parse(JSON.stringify(sections));
+      back.forEach(sc=>sc.measures.forEach(m=>{ for(const k in m.chords) m.chords[k]=transposeChord(m.chords[k],-(src._offset||0),flat); }));
+      src._origSections.push(...back);
+    }
     if(!src.key) src.key=r.key;
     if(!src.bpm) src.bpm=r.bpm;
     save(); renderEditor(); closeDet(); toast('Acordes adicionados ao final da música.');
